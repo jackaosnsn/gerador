@@ -120,21 +120,21 @@
 </head>
 <body>
 
-  <!-- TELA DE BLOQUEIO (SENHA + IP) -->
+  <!-- TELA DE BLOQUEIO -->
   <div class="card" id="telaBloqueio">
     <h2>Acesso Restrito</h2>
-    <p>Digite a senha e aguarde a verificação do seu IP:</p>
+    <p>Digite a senha para acessar o painel:</p>
 
     <label for="campoSenha">Senha do Administrador:</label>
     <input type="password" id="campoSenha" placeholder="Digite sua senha..." onkeydown="if(event.key==='Enter') verificarAcesso()">
 
     <button type="button" onclick="verificarAcesso()">ENTRAR</button>
 
-    <div id="avisoBloqueio">Verificando seu IP...</div>
-    <div class="ip-atual" id="textoMeuIp">Seu IP atual: carregando...</div>
+    <div id="avisoBloqueio"></div>
+    <div class="ip-atual" id="textoMeuIp">Seu IP atual: verificando...</div>
   </div>
 
-  <!-- GERADOR DE KEY (LIBERADO APÓS IP E SENHA) -->
+  <!-- GERADOR DE KEY -->
   <div class="card" id="telaGerador" style="display: none;">
     <h2>Teste Beta • Gerador</h2>
     <p>Configure sua key abaixo:</p>
@@ -167,51 +167,80 @@
 
   <script>
     // ==========================================
-    // CONFIGURAÇÃO DO ADMINISTRADOR (EDITE AQUI)
+    // CONFIGURAÇÃO DO ADMINISTRADOR
     // ==========================================
-    var SENHA_ADMIN = "amoasde12"; // Troque pela senha que você quer usar
+    var SENHA_ADMIN = "amoasde12";
+    var EXIGIR_IP = false; // Mude para true se quiser bloquear por IP fixo
     var IPS_PERMITIDOS = [
-      "SEU_IP_AQUI" // Troque pelo seu IP que aparecer na tela
+      "SEU_IP_AQUI"
     ];
     // ==========================================
 
     var ipVisitante = "";
 
     function aplicarIp(ip) {
-      ipVisitante = ip.trim();
+      if (!ip) return;
+      ipVisitante = String(ip).trim();
       document.getElementById("textoMeuIp").innerText = "Seu IP atual: " + ipVisitante;
 
-      if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
+      if (EXIGIR_IP && IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
         document.getElementById("avisoBloqueio").innerText = "Bloqueado: seu IP não tem permissão.";
       } else {
         document.getElementById("avisoBloqueio").innerText = "";
       }
     }
 
-    function buscarIpPublico() {
-      fetch("https://cloudflare.com")
-        .then(function(res) { return res.text(); })
-        .then(function(texto) {
-          var linhas = texto.split("\n");
-          for (var i = 0; i < linhas.length; i++) {
-            if (linhas[i].indexOf("ip=") === 0) {
-              aplicarIp(linhas[i].replace("ip=", ""));
+    // Fallback via JSONP (funciona mesmo se fetch/CORS estiver bloqueado)
+    function buscarViaJsonp() {
+      window.receberIpJsonp = function(dados) {
+        if (dados && dados.ip) {
+          aplicarIp(dados.ip);
+        } else {
+          document.getElementById("textoMeuIp").innerText = "IP indisponível na rede atual.";
+        }
+      };
+      var script = document.createElement("script");
+      script.src = "https://ipify.org";
+      script.onerror = function() {
+        document.getElementById("textoMeuIp").innerText = "IP indisponível na rede atual.";
+      };
+      document.body.appendChild(script);
+    }
+
+    async function buscarIpPublico() {
+      var fontes = [
+        { url: "https://cloudflare.com", tipo: "trace" },
+        { url: "https://ipify.org", tipo: "json" },
+        { url: "https://ipify.org", tipo: "json" },
+        { url: "https://ipinfo.io", tipo: "json" }
+      ];
+
+      for (var i = 0; i < fontes.length; i++) {
+        try {
+          var res = await fetch(fontes[i].url, { cache: "no-store" });
+          if (!res.ok) continue;
+
+          if (fontes[i].tipo === "trace") {
+            var texto = await res.text();
+            var match = texto.match(/ip=([^\n\r]+)/);
+            if (match && match[1]) {
+              aplicarIp(match[1]);
+              return;
+            }
+          } else {
+            var dados = await res.json();
+            if (dados && dados.ip) {
+              aplicarIp(dados.ip);
               return;
             }
           }
-          throw new Error("IP não encontrado");
-        })
-        .catch(function() {
-          fetch("https://ipify.org")
-            .then(function(res) { return res.json(); })
-            .then(function(dados) {
-              aplicarIp(dados.ip);
-            })
-            .catch(function() {
-              document.getElementById("textoMeuIp").innerText = "Erro ao obter IP. Verifique sua conexão.";
-              document.getElementById("avisoBloqueio").innerText = "Não foi possível verificar seu IP.";
-            });
-        });
+        } catch (e) {
+          // Tenta a próxima fonte
+        }
+      }
+
+      // Se todas falharem, usa JSONP
+      buscarViaJsonp();
     }
 
     buscarIpPublico();
@@ -220,14 +249,15 @@
       var senha = document.getElementById("campoSenha").value;
       var aviso = document.getElementById("avisoBloqueio");
 
-      if (ipVisitante === "") {
-        aviso.innerText = "Aguarde a verificação do IP terminar...";
-        return;
-      }
-
-      if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
-        aviso.innerText = "Acesso negado! Seu IP (" + ipVisitante + ") não é autorizado.";
-        return;
+      if (EXIGIR_IP) {
+        if (ipVisitante === "") {
+          aviso.innerText = "Aguarde a verificação do IP terminar...";
+          return;
+        }
+        if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
+          aviso.innerText = "Acesso negado! Seu IP (" + ipVisitante + ") não é autorizado.";
+          return;
+        }
       }
 
       if (senha !== SENHA_ADMIN) {
@@ -235,6 +265,7 @@
         return;
       }
 
+      aviso.innerText = "";
       document.getElementById("telaBloqueio").style.display = "none";
       document.getElementById("telaGerador").style.display = "block";
     }
