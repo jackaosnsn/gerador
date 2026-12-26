@@ -22,7 +22,7 @@
       border-radius: 14px;
       padding: 24px 20px;
       width: 100%;
-      max-width: 350px;
+      max-width: 360px;
       text-align: center;
     }
     h2 { color: #00eb91; margin: 0 0 8px 0; font-size: 20px; }
@@ -38,6 +38,11 @@
       font-size: 14px;
       margin-bottom: 12px;
     }
+    .menu-botoes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     button {
       width: 100%;
       padding: 12px;
@@ -48,6 +53,12 @@
       font-weight: bold;
       font-size: 14px;
       cursor: pointer;
+    }
+    button:active { opacity: 0.85; }
+    .btn-secundario {
+      background: #222634;
+      color: #00eb91;
+      border: 1px solid #00eb91;
     }
     .box-res {
       margin-top: 16px;
@@ -74,6 +85,13 @@
       padding: 8px;
       font-size: 12px;
     }
+    #infoDuracao {
+      color: #ffd166;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 10px;
+      display: none;
+    }
     #aviso { color: #00eb91; font-size: 12px; margin-top: 8px; }
   </style>
 </head>
@@ -81,25 +99,28 @@
 
   <div class="card">
     <h2>Teste Beta • Gerador</h2>
-    <p>Digite qualquer palavra ou deixe vazio para gerar sua key:</p>
-    <input type="text" id="campoNome" placeholder="Ex: joao, vip, beta...">
-    <button type="button" onclick="gerar()">GERAR KEY</button>
+    <p>Escolha uma opção abaixo para gerar ou consultar sua key:</p>
+    
+    <input type="text" id="campoNome" placeholder="Digite aqui para a opção 2...">
+
+    <div class="menu-botoes">
+      <button type="button" onclick="gerarPadrao()">1 • GERADOR PADRÃO</button>
+      <button type="button" class="btn-secundario" onclick="gerarPersonalizada()">2 • TEXTO VIRA KEY</button>
+      <button type="button" class="btn-secundario" onclick="verDuracao()">3 • VER DURAÇÃO DA KEY</button>
+    </div>
 
     <div class="box-res" id="painelResultado">
       <input type="text" id="saidaKey" readonly>
       <button type="button" class="btn-copiar" onclick="copiar()">COPIAR KEY</button>
     </div>
+
+    <div id="infoDuracao"></div>
     <div id="aviso"></div>
   </div>
 
   <script>
-    function gerar() {
-      var texto = document.getElementById("campoNome").value;
-      var base = texto.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-      if (base === "") {
-        base = "user" + Math.floor(100 + Math.random() * 899);
-      }
-
+    function gerarPadrao() {
+      var base = "user" + Math.floor(100 + Math.random() * 899);
       var dia = Math.floor(Date.now() / 86400000);
       var soma = 0;
       for (var i = 0; i < base.length; i++) {
@@ -109,9 +130,37 @@
       var codigo = ((soma + dia * 17) % 8999) + 1000;
       var keyPronta = "beta_" + base + "_" + codigo;
 
+      mostrarKey(keyPronta);
+    }
+
+    function gerarPersonalizada() {
+      var texto = document.getElementById("campoNome").value.trim();
+      if (texto === "") {
+        document.getElementById("aviso").innerText = "Digite algo no campo acima primeiro!";
+        return;
+      }
+      mostrarKey(texto);
+    }
+
+    function verDuracao() {
+      var agora = Date.now();
+      var msPorDia = 86400000;
+      var proximoReset = (Math.floor(agora / msPorDia) + 1) * msPorDia;
+      var restante = proximoReset - agora;
+
+      var horas = Math.floor(restante / (1000 * 60 * 60));
+      var minutos = Math.floor((restante % (1000 * 60 * 60)) / (1000 * 60));
+
+      var boxDuracao = document.getElementById("infoDuracao");
+      boxDuracao.style.display = "block";
+      boxDuracao.innerText = "⏳ Duração: 24 horas (expira em " + horas + "h " + minutos + "min)";
+    }
+
+    function mostrarKey(valor) {
       var campoSaida = document.getElementById("saidaKey");
-      campoSaida.value = keyPronta;
+      campoSaida.value = valor;
       document.getElementById("painelResultado").style.display = "block";
+      verDuracao();
       copiar();
     }
 
