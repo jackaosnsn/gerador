@@ -171,14 +171,14 @@
     // ==========================================
     var SENHA_ADMIN = "amoasde12"; // Troque pela senha que você quer usar
     var IPS_PERMITIDOS = [
-      "SEU_IP_AQUI" // Troque pelo seu IP que aparecer na tela (Ex: "177.25.140.12")
+      "SEU_IP_AQUI" // Troque pelo seu IP que aparecer na tela
     ];
     // ==========================================
 
     var ipVisitante = "";
 
     function aplicarIp(ip) {
-      ipVisitante = ip;
+      ipVisitante = ip.trim();
       document.getElementById("textoMeuIp").innerText = "Seu IP atual: " + ipVisitante;
 
       if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
@@ -189,13 +189,20 @@
     }
 
     function buscarIpPublico() {
-      fetch("https://ipify.org")
-        .then(function(res) { return res.json(); })
-        .then(function(dados) {
-          aplicarIp(dados.ip);
+      fetch("https://cloudflare.com")
+        .then(function(res) { return res.text(); })
+        .then(function(texto) {
+          var linhas = texto.split("\n");
+          for (var i = 0; i < linhas.length; i++) {
+            if (linhas[i].indexOf("ip=") === 0) {
+              aplicarIp(linhas[i].replace("ip=", ""));
+              return;
+            }
+          }
+          throw new Error("IP não encontrado");
         })
         .catch(function() {
-          fetch("https://seeip.org")
+          fetch("https://ipify.org")
             .then(function(res) { return res.json(); })
             .then(function(dados) {
               aplicarIp(dados.ip);
