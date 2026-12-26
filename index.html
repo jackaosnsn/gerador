@@ -27,7 +27,14 @@
     }
     h2 { color: #00eb91; margin: 0 0 8px 0; font-size: 20px; }
     p { color: #9ba1b0; font-size: 13px; margin: 0 0 16px 0; }
-    input {
+    label {
+      display: block;
+      text-align: left;
+      color: #9ba1b0;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    input, select {
       width: 100%;
       padding: 12px;
       border-radius: 8px;
@@ -99,14 +106,23 @@
 
   <div class="card">
     <h2>Teste Beta • Gerador</h2>
-    <p>Escolha uma opção abaixo para gerar ou consultar sua key:</p>
+    <p>Configure sua key usando as opções 1, 2 e 3:</p>
     
-    <input type="text" id="campoNome" placeholder="Digite aqui para a opção 2...">
+    <label for="campoNome">Texto personalizado (para a opção 2):</label>
+    <input type="text" id="campoNome" placeholder="Digite qualquer palavra...">
+
+    <label for="selectDuracao">3 • Modificar duração da key:</label>
+    <select id="selectDuracao" onchange="atualizarDuracao()">
+      <option value="1h">1 Hora</option>
+      <option value="24h" selected>24 Horas (Padrão)</option>
+      <option value="7d">7 Dias</option>
+      <option value="30d">30 Dias</option>
+      <option value="perm">Permanente (Sem expiração)</option>
+    </select>
 
     <div class="menu-botoes">
       <button type="button" onclick="gerarPadrao()">1 • GERADOR PADRÃO</button>
       <button type="button" class="btn-secundario" onclick="gerarPersonalizada()">2 • TEXTO VIRA KEY</button>
-      <button type="button" class="btn-secundario" onclick="verDuracao()">3 • VER DURAÇÃO DA KEY</button>
     </div>
 
     <div class="box-res" id="painelResultado">
@@ -119,6 +135,8 @@
   </div>
 
   <script>
+    var ultimaBaseKey = "";
+
     function gerarPadrao() {
       var base = "user" + Math.floor(100 + Math.random() * 899);
       var dia = Math.floor(Date.now() / 86400000);
@@ -128,9 +146,9 @@
       }
 
       var codigo = ((soma + dia * 17) % 8999) + 1000;
-      var keyPronta = "beta_" + base + "_" + codigo;
+      ultimaBaseKey = "beta_" + base + "_" + codigo;
 
-      mostrarKey(keyPronta);
+      aplicarKeyComDuracao();
     }
 
     function gerarPersonalizada() {
@@ -139,28 +157,36 @@
         document.getElementById("aviso").innerText = "Digite algo no campo acima primeiro!";
         return;
       }
-      mostrarKey(texto);
+      ultimaBaseKey = texto;
+      aplicarKeyComDuracao();
     }
 
-    function verDuracao() {
-      var agora = Date.now();
-      var msPorDia = 86400000;
-      var proximoReset = (Math.floor(agora / msPorDia) + 1) * msPorDia;
-      var restante = proximoReset - agora;
+    function atualizarDuracao() {
+      if (ultimaBaseKey !== "") {
+        aplicarKeyComDuracao();
+      }
+    }
 
-      var horas = Math.floor(restante / (1000 * 60 * 60));
-      var minutos = Math.floor((restante % (1000 * 60 * 60)) / (1000 * 60));
+    function aplicarKeyComDuracao() {
+      var duracao = document.getElementById("selectDuracao").value;
+      var keyFinal = ultimaBaseKey + "_" + duracao;
+
+      var campoSaida = document.getElementById("saidaKey");
+      campoSaida.value = keyFinal;
+      document.getElementById("painelResultado").style.display = "block";
 
       var boxDuracao = document.getElementById("infoDuracao");
       boxDuracao.style.display = "block";
-      boxDuracao.innerText = "⏳ Duração: 24 horas (expira em " + horas + "h " + minutos + "min)";
-    }
 
-    function mostrarKey(valor) {
-      var campoSaida = document.getElementById("saidaKey");
-      campoSaida.value = valor;
-      document.getElementById("painelResultado").style.display = "block";
-      verDuracao();
+      var textosDuracao = {
+        "1h": "⏳ Duração definida: 1 Hora completa",
+        "24h": "⏳ Duração definida: 24 Horas completas",
+        "7d": "⏳ Duração definida: 7 Dias completos",
+        "30d": "⏳ Duração definida: 30 Dias completos",
+        "perm": "♾️ Duração definida: Permanente"
+      };
+
+      boxDuracao.innerText = textosDuracao[duracao];
       copiar();
     }
 
