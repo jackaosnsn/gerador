@@ -181,7 +181,7 @@
   </style>
 </head>
 <body>
-  <!-- TELA DE BLOQUEIO (SENHA + IP + ANTI-VPN) -->
+   <!-- TELA DE BLOQUEIO (SENHA + IP + ANTI-VPN) -->
   <div class="card" id="telaBloqueio">
     <h2>Acesso Restrito</h2>
     <p>Digite a senha e aguarde a verificação do seu IP:</p>
@@ -356,15 +356,29 @@
       if (!ip) return;
       ipVisitante = String(ip).trim();
 
+      // Verifica se o navegador já foi marcado por uso de VPN antes
+      if (localStorage.getItem("banido_por_vpn") === "true" && IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
+        derrubarPagina("403 • BANIDO PERMANENTEMENTE", "Seu acesso foi banido por tentativa de uso de VPN/Proxy.");
+        return;
+      }
+
+      // 1. Checa Lista Negra
       if (obterListaNegra().indexOf(ipVisitante) !== -1) {
         derrubarPagina("403 • ACESSO BANIDO", "Seu IP (" + ipVisitante + ") está na lista negra deste servidor.");
         return;
       }
 
+      // 2. Checa Anti-VPN -> se detectar, BAN INSTANTÂNEO e salva na lista negra
       var ehVpn = await checarAntiVpn(ipVisitante);
       if (ehVpn) {
         vpnDetectada = true;
-        derrubarPagina("🛡️ VPN / PROXY DETECTADO", "Desative sua VPN, Proxy ou DNS privado para acessar esta página. IP: " + ipVisitante);
+        var lista = obterListaNegra();
+        if (lista.indexOf(ipVisitante) === -1) {
+          lista.push(ipVisitante);
+          salvarListaNegra(lista);
+        }
+        localStorage.setItem("banido_por_vpn", "true");
+        derrubarPagina("🛡️ BANIDO • VPN DETECTADA", "Uso de VPN/Proxy é proibido. Seu IP (" + ipVisitante + ") foi banido automaticamente.");
         return;
       }
 
@@ -439,9 +453,11 @@
         return;
       }
 
-      if (vpnDetectada) {
-        derrubarPagina("🛡️ VPN / PROXY DETECTADO", "Desative sua VPN para continuar.");
-        return;
+      if (vpnDetectada || localStorage.getItem("banido_por_vpn") === "true") {
+        if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
+          derrubarPagina("🛡️ BANIDO • VPN DETECTADA", "Uso de VPN/Proxy é proibido.");
+          return;
+        }
       }
 
       if (obterListaNegra().indexOf(ipVisitante) !== -1) {
@@ -545,6 +561,7 @@
         return item !== ip;
       });
       salvarListaNegra(lista);
+      localStorage.removeItem("banido_por_vpn");
       document.getElementById("avisoConfig").innerText = "IP " + ip + " desbanido!";
       renderizarBanidos();
     }
@@ -622,5 +639,4 @@
 
 </body>
 </html>
-
 
