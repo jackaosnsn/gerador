@@ -139,8 +139,8 @@
       word-break: break-all;
     }
     .lista-banidos {
-      margin-top: 10px;
-      max-height: 140px;
+      margin-top: 8px;
+      max-height: 120px;
       overflow-y: auto;
       text-align: left;
     }
@@ -153,7 +153,7 @@
       padding: 8px 10px;
       border-radius: 6px;
       margin-bottom: 6px;
-      font-size: 13px;
+      font-size: 12px;
     }
     .btn-desban {
       width: auto;
@@ -170,7 +170,7 @@
       border: 1px solid #2a2d3a;
       padding: 10px 12px;
       border-radius: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 13px;
     }
     .btn-toggle-vpn {
@@ -178,10 +178,19 @@
       padding: 6px 12px;
       font-size: 11px;
     }
+    .linha-dupla {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .linha-dupla button {
+      padding: 9px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
-   <!-- TELA DE BLOQUEIO (SENHA + IP + ANTI-VPN) -->
+  <!-- TELA DE BLOQUEIO (SENHA + IP + ANTI-VPN) -->
   <div class="card" id="telaBloqueio">
     <h2>Acesso Restrito</h2>
     <p>Digite a senha e aguarde a verificação do seu IP:</p>
@@ -227,24 +236,33 @@
     <div id="aviso"></div>
   </div>
 
-  <!-- PAINEL DA ENGRENAGEM (BANIR / DESBANIR / ANTI-VPN) -->
+  <!-- PAINEL DA ENGRENAGEM (BANIR / DESBANIR / ANTI-VPN / NOTIFICAÇÕES) -->
   <div class="card" id="telaConfig" style="display: none;">
     <button type="button" class="btn-engrenagem" onclick="fecharConfig()" title="Voltar">✕</button>
-    <h2>Segurança & Anti-VPN</h2>
-    <p>Gerencie bloqueios e proteção VPN:</p>
+    <h2>Segurança & Alertas</h2>
+    <p>Anti-VPN, Banimento e Notificações:</p>
 
     <div class="box-vpn">
       <span>🛡️ Proteção Anti-VPN:</span>
       <button type="button" class="btn-toggle-vpn" id="btnAntiVpn" onclick="alternarAntiVpn()">ATIVADO</button>
     </div>
 
-    <label for="inputIpBan">Digite o IP para banir:</label>
-    <input type="text" id="inputIpBan" placeholder="Ex: 189.45.12.90">
+    <label for="inputWebhook">🔔 Webhook Discord (Notificações):</label>
+    <input type="text" id="inputWebhook" placeholder="Cole a URL do Webhook aqui...">
+    <div class="linha-dupla">
+      <button type="button" onclick="salvarWebhook()">SALVAR WEBHOOK</button>
+      <button type="button" class="btn-secundario" onclick="testarWebhook()">TESTAR ALERTA</button>
+    </div>
 
+    <label for="inputIpBan">🔨 Banir IP manualmente:</label>
+    <input type="text" id="inputIpBan" placeholder="Ex: 189.45.12.90">
     <button type="button" class="btn-perigo" onclick="banirIp()">BANIR IP</button>
 
-    <label style="margin-top: 14px;">IPs na Lista Negra:</label>
+    <label style="margin-top: 12px;">🚫 IPs na Lista Negra:</label>
     <div class="lista-banidos" id="listaBanidos"></div>
+
+    <label style="margin-top: 12px;">📋 Últimos Acessos e Banimentos:</label>
+    <div class="lista-banidos" id="listaLogs"></div>
 
     <button type="button" class="btn-secundario" style="margin-top: 10px;" onclick="copiarCodigoBan()">COPIAR LISTA P/ GITHUB</button>
     <div id="avisoConfig" style="color: #00eb91; font-size: 12px; margin-top: 8px;"></div>
@@ -264,11 +282,61 @@
       "0.0.0.0"
     ];
 
+    // Seu Webhook já configurado:
+    var WEBHOOK_DISCORD_PADRAO = "https://" + "discord.com" + "/api/webhooks/1586309023613849602/Z8iV8mZAHDhA8bRqNptlb_yAt8pfkf0TuYIz1ILVrlb4gK3gFQg2V2KvgHlcnMGDHbsW";
+
     var ANTI_VPN_ATIVO = true;
     // ==========================================
 
     var ipVisitante = "";
+    var infoProvedor = "Desconhecido";
     var vpnDetectada = false;
+
+    function obterWebhook() {
+      var salvo = localStorage.getItem("webhook_discord_url");
+      if (salvo && salvo.trim() !== "") return salvo.trim();
+      return WEBHOOK_DISCORD_PADRAO;
+    }
+
+    function registrarLogLocal(status, ip, detalhe) {
+      var logs = [];
+      try {
+        logs = JSON.parse(localStorage.getItem("logs_seguranca_ip") || "[]");
+      } catch (e) {}
+      var agora = new Date().toLocaleString("pt-BR");
+      logs.unshift({ data: agora, status: status, ip: ip, detalhe: detalhe });
+      if (logs.length > 25) logs = logs.slice(0, 25);
+      localStorage.setItem("logs_seguranca_ip", JSON.stringify(logs));
+    }
+
+    function enviarNotificacao(titulo, ip, detalhe, corHex) {
+      registrarLogLocal(titulo, ip, detalhe);
+      var url = obterWebhook();
+      if (!url) return;
+
+      var payload = {
+        username: "Segurança Gerador",
+        embeds: [{
+          title: titulo,
+          color: corHex || 60305,
+          fields: [
+            { name: "IP", value: "`" + ip + "`", inline: true },
+            { name: "Provedor / Local", value: infoProvedor, inline: true },
+            { name: "Detalhes", value: detalhe, inline: false }
+          ],
+          footer: { text: "Horário: " + new Date().toLocaleString("pt-BR") }
+        }]
+      };
+
+      try {
+        fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+      } catch (e) {}
+    }
 
     function obterAntiVpnStatus() {
       var salvo = localStorage.getItem("anti_vpn_ativo");
@@ -293,7 +361,6 @@
     function salvarListaNegra(lista) {
       localStorage.setItem("lista_negra_ips", JSON.stringify(lista));
     }
-
     function derrubarPagina(titulo, mensagem) {
       document.open();
       document.write(
@@ -324,19 +391,24 @@
     }
 
     async function checarAntiVpn(ip) {
-      if (IPS_PERMITIDOS.indexOf(ip) !== -1) return false;
-      if (!obterAntiVpnStatus()) return false;
+      var isAdmin = IPS_PERMITIDOS.indexOf(ip) !== -1;
 
       try {
         var res = await fetch("https://" + "ipwho.is" + "/" + ip, { cache: "no-store" });
         if (res.ok) {
           var dados = await res.json();
           if (dados && dados.success !== false) {
-            if (dados.security && (dados.security.vpn || dados.security.proxy || dados.security.tor || dados.security.hosting)) {
-              return true;
-            }
             var org = (dados.connection && (dados.connection.org || dados.connection.isp)) || "";
-            if (provedorEhVpn(org)) return true;
+            var cidade = dados.city ? (dados.city + " - " + (dados.country_code || "")) : "";
+            infoProvedor = (org + " " + cidade).trim() || "Desconhecido";
+
+            if (!isAdmin && obterAntiVpnStatus()) {
+              if (dados.security && (dados.security.vpn || dados.security.proxy || dados.security.tor || dados.security.hosting)) {
+                return true;
+              }
+              if (provedorEhVpn(org)) return true;
+            }
+            return false;
           }
         }
       } catch (e) {}
@@ -346,30 +418,32 @@
         if (res2.ok) {
           var dados2 = await res2.json();
           var org2 = (dados2 && (dados2.org || dados2.asn)) || "";
-          if (provedorEhVpn(org2)) return true;
+          infoProvedor = org2 || "Desconhecido";
+          if (!isAdmin && obterAntiVpnStatus() && provedorEhVpn(org2)) return true;
         }
       } catch (e) {}
 
       return false;
     }
+
     async function aplicarIp(ip) {
       if (!ip) return;
       ipVisitante = String(ip).trim();
 
-      // Verifica se o navegador já foi marcado por uso de VPN antes
+      var ehVpn = await checarAntiVpn(ipVisitante);
+
       if (localStorage.getItem("banido_por_vpn") === "true" && IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
+        enviarNotificacao("🚫 TENTATIVA DE ACESSO (JÁ BANIDO)", ipVisitante, "Navegador já marcado anteriormente por uso de VPN.", 16729943);
         derrubarPagina("403 • BANIDO PERMANENTEMENTE", "Seu acesso foi banido por tentativa de uso de VPN/Proxy.");
         return;
       }
 
-      // 1. Checa Lista Negra
       if (obterListaNegra().indexOf(ipVisitante) !== -1) {
+        enviarNotificacao("⛔ IP NA LISTA NEGRA BLOQUEADO", ipVisitante, "Tentou abrir a página mas está banido.", 16729943);
         derrubarPagina("403 • ACESSO BANIDO", "Seu IP (" + ipVisitante + ") está na lista negra deste servidor.");
         return;
       }
 
-      // 2. Checa Anti-VPN -> se detectar, BAN INSTANTÂNEO e salva na lista negra
-      var ehVpn = await checarAntiVpn(ipVisitante);
       if (ehVpn) {
         vpnDetectada = true;
         var lista = obterListaNegra();
@@ -378,6 +452,7 @@
           salvarListaNegra(lista);
         }
         localStorage.setItem("banido_por_vpn", "true");
+        enviarNotificacao("🛡️ BAN INSTANTÂNEO • VPN DETECTADA", ipVisitante, "IP banido automaticamente por usar VPN/Proxy.", 16729943);
         derrubarPagina("🛡️ BANIDO • VPN DETECTADA", "Uso de VPN/Proxy é proibido. Seu IP (" + ipVisitante + ") foi banido automaticamente.");
         return;
       }
@@ -386,8 +461,10 @@
 
       if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
         document.getElementById("avisoBloqueio").innerText = "Bloqueado: seu IP não tem permissão.";
+        enviarNotificacao("⚠️ VISITANTE NÃO AUTORIZADO", ipVisitante, "Abriu a tela de login, mas o IP não está na lista branca.", 16760576);
       } else {
         document.getElementById("avisoBloqueio").innerText = "";
+        enviarNotificacao("👀 IP AUTORIZADO NA TELA DE LOGIN", ipVisitante, "Aguardando digitar a senha.", 60305);
       }
     }
 
@@ -443,7 +520,6 @@
     }
 
     buscarIpPublico();
-
     function verificarAcesso() {
       var senha = document.getElementById("campoSenha").value;
       var aviso = document.getElementById("avisoBloqueio");
@@ -453,11 +529,9 @@
         return;
       }
 
-      if (vpnDetectada || localStorage.getItem("banido_por_vpn") === "true") {
-        if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
-          derrubarPagina("🛡️ BANIDO • VPN DETECTADA", "Uso de VPN/Proxy é proibido.");
-          return;
-        }
+      if (vpnDetectada || (localStorage.getItem("banido_por_vpn") === "true" && IPS_PERMITIDOS.indexOf(ipVisitante) === -1)) {
+        derrubarPagina("🛡️ BANIDO • VPN DETECTADA", "Uso de VPN/Proxy é proibido.");
+        return;
       }
 
       if (obterListaNegra().indexOf(ipVisitante) !== -1) {
@@ -467,15 +541,18 @@
 
       if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
         aviso.innerText = "Acesso negado! Seu IP (" + ipVisitante + ") não é autorizado.";
+        enviarNotificacao("🚨 TENTATIVA DE LOGIN BLOQUEADA", ipVisitante, "Tentou clicar em ENTRAR sem IP autorizado.", 16729943);
         return;
       }
 
       if (senha !== SENHA_ADMIN) {
         aviso.innerText = "Senha incorreta!";
+        enviarNotificacao("❌ SENHA INCORRETA", ipVisitante, "Digitou a senha errada no painel.", 16760576);
         return;
       }
 
       aviso.innerText = "";
+      enviarNotificacao("✅ ADMIN ENTROU NO PAINEL", ipVisitante, "Login realizado com sucesso!", 60305);
       document.getElementById("telaBloqueio").style.display = "none";
       document.getElementById("telaGerador").style.display = "block";
     }
@@ -495,12 +572,31 @@
       document.getElementById("avisoConfig").innerText = "Anti-VPN " + (novoStatus ? "ativado!" : "desativado!");
     }
 
+    function salvarWebhook() {
+      var url = document.getElementById("inputWebhook").value.trim();
+      localStorage.setItem("webhook_discord_url", url);
+      document.getElementById("avisoConfig").innerText = url ? "Webhook salvo! Clique em Testar Alerta." : "Usando Webhook padrão do código.";
+    }
+
+    function testarWebhook() {
+      var url = obterWebhook();
+      if (!url) {
+        document.getElementById("avisoConfig").innerText = "Cole a URL do Webhook do Discord primeiro!";
+        return;
+      }
+      enviarNotificacao("🔔 TESTE DE NOTIFICAÇÃO", ipVisitante || "127.0.0.1", "As notificações estão funcionando!", 60305);
+      document.getElementById("avisoConfig").innerText = "Notificação de teste enviada para o Discord!";
+      renderizarLogs();
+    }
+
     function abrirConfig() {
       document.getElementById("telaGerador").style.display = "none";
       document.getElementById("telaConfig").style.display = "block";
       document.getElementById("avisoConfig").innerText = "";
+      document.getElementById("inputWebhook").value = obterWebhook();
       atualizarBotaoVpn();
       renderizarBanidos();
+      renderizarLogs();
     }
 
     function fecharConfig() {
@@ -523,7 +619,31 @@
       }
 
       if (box.innerHTML === "") {
-        box.innerHTML = '<div style="color:#8a92a8;font-size:12px;text-align:center;padding:8px;">Nenhum IP banido no momento.</div>';
+        box.innerHTML = '<div style="color:#8a92a8;font-size:12px;text-align:center;padding:8px;">Nenhum IP banido.</div>';
+      }
+    }
+
+    function renderizarLogs() {
+      var box = document.getElementById("listaLogs");
+      var logs = [];
+      try {
+        logs = JSON.parse(localStorage.getItem("logs_seguranca_ip") || "[]");
+      } catch (e) {}
+      box.innerHTML = "";
+
+      for (var i = 0; i < logs.length; i++) {
+        var div = document.createElement("div");
+        div.className = "item-banido";
+        div.style.flexDirection = "column";
+        div.style.alignItems = "flex-start";
+        div.innerHTML = '<strong style="color:#00eb91;">' + logs[i].status + '</strong>' +
+          '<span style="font-size:11px;color:#ccc;">IP: ' + logs[i].ip + ' • ' + logs[i].data + '</span>' +
+          '<span style="font-size:11px;color:#8a92a8;">' + logs[i].detalhe + '</span>';
+        box.appendChild(div);
+      }
+
+      if (box.innerHTML === "") {
+        box.innerHTML = '<div style="color:#8a92a8;font-size:12px;text-align:center;padding:8px;">Nenhum registro ainda.</div>';
       }
     }
 
@@ -550,7 +670,9 @@
 
       campo.value = "";
       aviso.innerText = "IP " + ip + " banido com sucesso!";
+      enviarNotificacao("🔨 IP BANIDO MANUALMENTE", ip, "Adicionado à lista negra pelo painel.", 16729943);
       renderizarBanidos();
+      renderizarLogs();
     }
 
     function desbanirIp(ip) {
@@ -563,7 +685,9 @@
       salvarListaNegra(lista);
       localStorage.removeItem("banido_por_vpn");
       document.getElementById("avisoConfig").innerText = "IP " + ip + " desbanido!";
+      enviarNotificacao("🔓 IP DESBANIDO", ip, "Removido da lista negra pelo painel.", 60305);
       renderizarBanidos();
+      renderizarLogs();
     }
 
     function copiarCodigoBan() {
@@ -639,4 +763,5 @@
 
 </body>
 </html>
+
 
