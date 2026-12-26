@@ -45,6 +45,19 @@
       font-size: 14px;
       margin-bottom: 12px;
     }
+    .linha-tempo {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .linha-tempo input {
+      width: 45%;
+      margin-bottom: 0;
+    }
+    .linha-tempo select {
+      width: 55%;
+      margin-bottom: 0;
+    }
     .menu-botoes {
       display: flex;
       flex-direction: column;
@@ -92,13 +105,6 @@
       padding: 8px;
       font-size: 12px;
     }
-    #infoDuracao {
-      color: #ffd166;
-      font-size: 13px;
-      font-weight: bold;
-      margin-top: 10px;
-      display: none;
-    }
     #aviso { color: #00eb91; font-size: 12px; margin-top: 8px; }
   </style>
 </head>
@@ -106,19 +112,20 @@
 
   <div class="card">
     <h2>Teste Beta • Gerador</h2>
-    <p>Configure sua key usando as opções 1, 2 e 3:</p>
+    <p>Configure sua key abaixo:</p>
     
-    <label for="campoNome">Texto personalizado (para a opção 2):</label>
+    <label for="campoNome">Texto personalizado (Opção 2):</label>
     <input type="text" id="campoNome" placeholder="Digite qualquer palavra...">
 
-    <label for="selectDuracao">3 • Modificar duração da key:</label>
-    <select id="selectDuracao" onchange="atualizarDuracao()">
-      <option value="1h">1 Hora</option>
-      <option value="24h" selected>24 Horas (Padrão)</option>
-      <option value="7d">7 Dias</option>
-      <option value="30d">30 Dias</option>
-      <option value="perm">Permanente (Sem expiração)</option>
-    </select>
+    <label>3 • Modificar tempo da key:</label>
+    <div class="linha-tempo">
+      <input type="number" id="valorTempo" value="24" min="1" oninput="atualizarTempo()">
+      <select id="unidadeTempo" onchange="atualizarTempo()">
+        <option value="m">Minutos</option>
+        <option value="h" selected>Horas</option>
+        <option value="d">Dias</option>
+      </select>
+    </div>
 
     <div class="menu-botoes">
       <button type="button" onclick="gerarPadrao()">1 • GERADOR PADRÃO</button>
@@ -130,7 +137,6 @@
       <button type="button" class="btn-copiar" onclick="copiar()">COPIAR KEY</button>
     </div>
 
-    <div id="infoDuracao"></div>
     <div id="aviso"></div>
   </div>
 
@@ -148,7 +154,7 @@
       var codigo = ((soma + dia * 17) % 8999) + 1000;
       ultimaBaseKey = "beta_" + base + "_" + codigo;
 
-      aplicarKeyComDuracao();
+      montarKeyFinal();
     }
 
     function gerarPersonalizada() {
@@ -158,35 +164,26 @@
         return;
       }
       ultimaBaseKey = texto;
-      aplicarKeyComDuracao();
+      montarKeyFinal();
     }
 
-    function atualizarDuracao() {
+    function atualizarTempo() {
       if (ultimaBaseKey !== "") {
-        aplicarKeyComDuracao();
+        montarKeyFinal();
       }
     }
 
-    function aplicarKeyComDuracao() {
-      var duracao = document.getElementById("selectDuracao").value;
-      var keyFinal = ultimaBaseKey + "_" + duracao;
+    function montarKeyFinal() {
+      var qtd = parseInt(document.getElementById("valorTempo").value, 10);
+      if (isNaN(qtd) || qtd < 1) {
+        qtd = 1;
+      }
+      var unidade = document.getElementById("unidadeTempo").value;
+      var keyFinal = ultimaBaseKey + "_" + qtd + unidade;
 
       var campoSaida = document.getElementById("saidaKey");
       campoSaida.value = keyFinal;
       document.getElementById("painelResultado").style.display = "block";
-
-      var boxDuracao = document.getElementById("infoDuracao");
-      boxDuracao.style.display = "block";
-
-      var textosDuracao = {
-        "1h": "⏳ Duração definida: 1 Hora completa",
-        "24h": "⏳ Duração definida: 24 Horas completas",
-        "7d": "⏳ Duração definida: 7 Dias completos",
-        "30d": "⏳ Duração definida: 30 Dias completos",
-        "perm": "♾️ Duração definida: Permanente"
-      };
-
-      boxDuracao.innerText = textosDuracao[duracao];
       copiar();
     }
 
