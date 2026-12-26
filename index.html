@@ -126,7 +126,7 @@
     <p>Digite a senha e aguarde a verificação do seu IP:</p>
 
     <label for="campoSenha">Senha do Administrador:</label>
-    <input type="password" id="campoSenha" placeholder="Digite sua senha...">
+    <input type="password" id="campoSenha" placeholder="Digite sua senha..." onkeydown="if(event.key==='Enter') verificarAcesso()">
 
     <button type="button" onclick="verificarAcesso()">ENTRAR</button>
 
@@ -134,7 +134,7 @@
     <div class="ip-atual" id="textoMeuIp">Seu IP atual: carregando...</div>
   </div>
 
-  <!-- SEU GERADOR ORIGINAL (SÓ APARECE APÓS PASSAR NO IP E SENHA) -->
+  <!-- GERADOR DE KEY (LIBERADO APÓS IP E SENHA) -->
   <div class="card" id="telaGerador" style="display: none;">
     <h2>Teste Beta • Gerador</h2>
     <p>Configure sua key abaixo:</p>
@@ -169,31 +169,45 @@
     // ==========================================
     // CONFIGURAÇÃO DO ADMINISTRADOR (EDITE AQUI)
     // ==========================================
-    var SENHA_ADMIN = "amoasde12"; // Coloque aqui a senha que você quer usar
+    var SENHA_ADMIN = "amoasde12"; // Troque pela senha que você quer usar
     var IPS_PERMITIDOS = [
-      "SEU_IP_AQUI" // Troque pelo seu IP que aparece na tela (Ex: "177.25.140.12")
+      "SEU_IP_AQUI" // Troque pelo seu IP que aparecer na tela (Ex: "177.25.140.12")
     ];
     // ==========================================
 
     var ipVisitante = "";
 
-    // Consulta o IP público ao abrir o site
-    fetch("https://ipify.org")
-      .then(function(res) { return res.json(); })
-      .then(function(dados) {
-        ipVisitante = dados.ip;
-        document.getElementById("textoMeuIp").innerText = "Seu IP atual: " + ipVisitante;
+    function aplicarIp(ip) {
+      ipVisitante = ip;
+      document.getElementById("textoMeuIp").innerText = "Seu IP atual: " + ipVisitante;
 
-        if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
-          document.getElementById("avisoBloqueio").innerText = "Bloqueado: seu IP não tem permissão.";
-        } else {
-          document.getElementById("avisoBloqueio").innerText = "";
-        }
-      })
-      .catch(function() {
-        document.getElementById("textoMeuIp").innerText = "Erro ao obter IP.";
-        document.getElementById("avisoBloqueio").innerText = "Não foi possível verificar seu IP.";
-      });
+      if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
+        document.getElementById("avisoBloqueio").innerText = "Bloqueado: seu IP não tem permissão.";
+      } else {
+        document.getElementById("avisoBloqueio").innerText = "";
+      }
+    }
+
+    function buscarIpPublico() {
+      fetch("https://ipify.org")
+        .then(function(res) { return res.json(); })
+        .then(function(dados) {
+          aplicarIp(dados.ip);
+        })
+        .catch(function() {
+          fetch("https://seeip.org")
+            .then(function(res) { return res.json(); })
+            .then(function(dados) {
+              aplicarIp(dados.ip);
+            })
+            .catch(function() {
+              document.getElementById("textoMeuIp").innerText = "Erro ao obter IP. Verifique sua conexão.";
+              document.getElementById("avisoBloqueio").innerText = "Não foi possível verificar seu IP.";
+            });
+        });
+    }
+
+    buscarIpPublico();
 
     function verificarAcesso() {
       var senha = document.getElementById("campoSenha").value;
@@ -214,12 +228,10 @@
         return;
       }
 
-      // Libera o gerador e esconde a tela de bloqueio
       document.getElementById("telaBloqueio").style.display = "none";
       document.getElementById("telaGerador").style.display = "block";
     }
 
-    // --- SEU CÓDIGO ORIGINAL DO GERADOR ABAIXO ---
     var ultimaBaseKey = "";
 
     function gerarPadrao() {
