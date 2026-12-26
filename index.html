@@ -164,22 +164,46 @@
 
     <div id="aviso"></div>
   </div>
-
   <script>
     // ==========================================
     // CONFIGURAÇÃO DO ADMINISTRADOR (EDITE AQUI)
     // ==========================================
     var SENHA_ADMIN = "amoasde12";
+
+    // IPs que PODEM entrar no site
     var IPS_PERMITIDOS = [
-      "SEU_IP_AQUI" // Coloque o IP que aparecer na tela dentro das aspas
+      "179.127.77.20"
+    ];
+
+    // LISTA NEGRA: IPs aqui não carregam NADA da página
+    var IPS_BLOQUEADOS = [
+      "0.0.0.0"
     ];
     // ==========================================
 
     var ipVisitante = "";
 
+    function derrubarPaginaBanido(ip) {
+      document.open();
+      document.write(
+        '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Acesso Banido</title></head>' +
+        '<body style="background:#070709;color:#ff4444;font-family:Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;margin:0;text-align:center;padding:20px;">' +
+        '<h1 style="margin:0 0 10px 0;font-size:22px;">403 • ACESSO BANIDO</h1>' +
+        '<p style="color:#888;font-size:13px;margin:0;">Seu IP (' + ip + ') está na lista negra deste servidor.</p>' +
+        '</body></html>'
+      );
+      document.close();
+    }
+
     function aplicarIp(ip) {
       if (!ip) return;
       ipVisitante = String(ip).trim();
+
+      if (IPS_BLOQUEADOS.indexOf(ipVisitante) !== -1) {
+        derrubarPaginaBanido(ipVisitante);
+        return;
+      }
+
       document.getElementById("textoMeuIp").innerText = "Seu IP atual: " + ipVisitante;
 
       if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
@@ -248,6 +272,11 @@
 
       if (ipVisitante === "") {
         aviso.innerText = "Aguarde a verificação do IP terminar...";
+        return;
+      }
+
+      if (IPS_BLOQUEADOS.indexOf(ipVisitante) !== -1) {
+        derrubarPaginaBanido(ipVisitante);
         return;
       }
 
@@ -327,3 +356,4 @@
 
 </body>
 </html>
+
