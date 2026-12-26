@@ -17,6 +17,7 @@
       padding: 16px;
     }
     .card {
+      position: relative;
       background: #161820;
       border: 2px solid #00eb91;
       border-radius: 14px;
@@ -24,6 +25,23 @@
       width: 100%;
       max-width: 360px;
       text-align: center;
+    }
+    .btn-engrenagem {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 8px;
+      background: #222634;
+      color: #00eb91;
+      border: 1px solid #00eb91;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
     h2 { color: #00eb91; margin: 0 0 8px 0; font-size: 20px; }
     p { color: #9ba1b0; font-size: 13px; margin: 0 0 16px 0; }
@@ -80,6 +98,10 @@
       color: #00eb91;
       border: 1px solid #00eb91;
     }
+    .btn-perigo {
+      background: #ff4757;
+      color: #fff;
+    }
     .box-res {
       margin-top: 16px;
       padding: 12px;
@@ -116,6 +138,30 @@
       color: #8a92a8;
       word-break: break-all;
     }
+    .lista-banidos {
+      margin-top: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .item-banido {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1c1e28;
+      border: 1px solid #2a2d3a;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .btn-desban {
+      width: auto;
+      padding: 4px 10px;
+      font-size: 11px;
+      background: #00eb91;
+      color: #0c1210;
+    }
   </style>
 </head>
 <body>
@@ -134,8 +180,9 @@
     <div class="ip-atual" id="textoMeuIp">Seu IP atual: carregando...</div>
   </div>
 
-  <!-- GERADOR DE KEY (LIBERADO APÓS IP E SENHA) -->
+  <!-- GERADOR DE KEY -->
   <div class="card" id="telaGerador" style="display: none;">
+    <button type="button" class="btn-engrenagem" onclick="abrirConfig()" title="Gerenciar IPs">⚙️</button>
     <h2>Teste Beta • Gerador</h2>
     <p>Configure sua key abaixo:</p>
     
@@ -164,24 +211,59 @@
 
     <div id="aviso"></div>
   </div>
+
+  <!-- PAINEL DA ENGRENAGEM (BANIR / DESBANIR IP) -->
+  <div class="card" id="telaConfig" style="display: none;">
+    <button type="button" class="btn-engrenagem" onclick="fecharConfig()" title="Voltar">✕</button>
+    <h2>Segurança • Lista Negra</h2>
+    <p>Bloqueie ou libere IPs abaixo:</p>
+
+    <label for="inputIpBan">Digite o IP para banir:</label>
+    <input type="text" id="inputIpBan" placeholder="Ex: 189.45.12.90">
+
+    <button type="button" class="btn-perigo" onclick="banirIp()">BANIR IP</button>
+
+    <label style="margin-top: 14px;">IPs na Lista Negra (clique para desbanir):</label>
+    <div class="lista-banidos" id="listaBanidos"></div>
+
+    <button type="button" class="btn-secundario" style="margin-top: 10px;" onclick="copiarCodigoBan()">COPIAR LISTA P/ GITHUB</button>
+    <div id="avisoConfig" style="color: #00eb91; font-size: 12px; margin-top: 8px;"></div>
+  </div>
   <script>
     // ==========================================
-    // CONFIGURAÇÃO DO ADMINISTRADOR (EDITE AQUI)
+    // CONFIGURAÇÃO DO ADMINISTRADOR
     // ==========================================
     var SENHA_ADMIN = "amoasde12";
 
-    // IPs que PODEM entrar no site
     var IPS_PERMITIDOS = [
       "179.127.77.20"
     ];
 
-    // LISTA NEGRA: IPs aqui não carregam NADA da página
-    var IPS_BLOQUEADOS = [
+    // LISTA NEGRA PADRÃO (EDITE OU USE A ENGRENAGEM)
+    var IPS_BLOQUEADOS_PADRAO = [
       "0.0.0.0"
     ];
     // ==========================================
 
     var ipVisitante = "";
+
+    function obterListaNegra() {
+      var salvos = localStorage.getItem("lista_negra_ips");
+      var lista = IPS_BLOQUEADOS_PADRAO.slice();
+      if (salvos) {
+        try {
+          var arr = JSON.parse(salvos);
+          for (var i = 0; i < arr.length; i++) {
+            if (lista.indexOf(arr[i]) === -1) lista.push(arr[i]);
+          }
+        } catch (e) {}
+      }
+      return lista;
+    }
+
+    function salvarListaNegra(lista) {
+      localStorage.setItem("lista_negra_ips", JSON.stringify(lista));
+    }
 
     function derrubarPaginaBanido(ip) {
       document.open();
@@ -199,7 +281,7 @@
       if (!ip) return;
       ipVisitante = String(ip).trim();
 
-      if (IPS_BLOQUEADOS.indexOf(ipVisitante) !== -1) {
+      if (obterListaNegra().indexOf(ipVisitante) !== -1) {
         derrubarPaginaBanido(ipVisitante);
         return;
       }
@@ -275,7 +357,7 @@
         return;
       }
 
-      if (IPS_BLOQUEADOS.indexOf(ipVisitante) !== -1) {
+      if (obterListaNegra().indexOf(ipVisitante) !== -1) {
         derrubarPaginaBanido(ipVisitante);
         return;
       }
@@ -295,6 +377,89 @@
       document.getElementById("telaGerador").style.display = "block";
     }
 
+    // --- FUNÇÕES DA ENGRENAGEM (BAN / DESBAN) ---
+    function abrirConfig() {
+      document.getElementById("telaGerador").style.display = "none";
+      document.getElementById("telaConfig").style.display = "block";
+      document.getElementById("avisoConfig").innerText = "";
+      renderizarBanidos();
+    }
+
+    function fecharConfig() {
+      document.getElementById("telaConfig").style.display = "none";
+      document.getElementById("telaGerador").style.display = "block";
+    }
+
+    function renderizarBanidos() {
+      var box = document.getElementById("listaBanidos");
+      var lista = obterListaNegra();
+      box.innerHTML = "";
+
+      for (var i = 0; i < lista.length; i++) {
+        if (lista[i] === "0.0.0.0") continue;
+        var div = document.createElement("div");
+        div.className = "item-banido";
+        div.innerHTML = '<span>' + lista[i] + '</span>' +
+          '<button type="button" class="btn-desban" onclick="desbanirIp(\'' + lista[i] + '\')">DESBANIR</button>';
+        box.appendChild(div);
+      }
+
+      if (box.innerHTML === "") {
+        box.innerHTML = '<div style="color:#8a92a8;font-size:12px;text-align:center;padding:8px;">Nenhum IP banido no momento.</div>';
+      }
+    }
+
+    function banirIp() {
+      var campo = document.getElementById("inputIpBan");
+      var ip = campo.value.trim();
+      var aviso = document.getElementById("avisoConfig");
+
+      if (ip === "") {
+        aviso.innerText = "Digite um IP válido primeiro!";
+        return;
+      }
+
+      if (IPS_PERMITIDOS.indexOf(ip) !== -1) {
+        aviso.innerText = "Você não pode banir seu próprio IP autorizado!";
+        return;
+      }
+
+      var lista = obterListaNegra();
+      if (lista.indexOf(ip) === -1) {
+        lista.push(ip);
+        salvarListaNegra(lista);
+      }
+
+      campo.value = "";
+      aviso.innerText = "IP " + ip + " banido com sucesso!";
+      renderizarBanidos();
+    }
+
+    function desbanirIp(ip) {
+      var lista = obterListaNegra().filter(function(item) {
+        return item !== ip;
+      });
+      IPS_BLOQUEADOS_PADRAO = IPS_BLOQUEADOS_PADRAO.filter(function(item) {
+        return item !== ip;
+      });
+      salvarListaNegra(lista);
+      document.getElementById("avisoConfig").innerText = "IP " + ip + " desbanido!";
+      renderizarBanidos();
+    }
+
+    function copiarCodigoBan() {
+      var lista = obterListaNegra().filter(function(item) { return item !== "0.0.0.0"; });
+      var texto = 'var IPS_BLOQUEADOS_PADRAO = ' + JSON.stringify(lista) + ';';
+      var temp = document.createElement("textarea");
+      temp.value = texto;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      document.getElementById("avisoConfig").innerText = "Linha copiada! Cole no GitHub para banir para todos.";
+    }
+
+    // --- FUNÇÕES DO GERADOR DE KEY ---
     var ultimaBaseKey = "";
 
     function gerarPadrao() {
@@ -353,22 +518,6 @@
       }
     }
   </script>
-      // ==========================================
-    // CONFIGURAÇÃO DO ADMINISTRADOR (EDITE AQUI)
-    // ==========================================
-    var SENHA_ADMIN = "amoasde12";
-
-    // IPs que PODEM entrar no site
-    var IPS_PERMITIDOS = [
-      ".    "
-    ];
-
-    // LISTA NEGRA: IPs aqui não carregam NADA da página
-    var IPS_BLOQUEADOS = [
-      "0.0.0.0"
-    ];
-    // ==========================================
-
 
 </body>
 </html>
