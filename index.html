@@ -157,15 +157,8 @@
       margin-bottom: 10px;
       font-size: 13px;
     }
-    .abas-admin {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .abas-admin button {
-      padding: 8px;
-      font-size: 11px;
-    }
+    .abas-admin { display: flex; gap: 6px; margin-bottom: 12px; }
+    .abas-admin button { padding: 8px; font-size: 11px; }
   </style>
 </head>
 <body>
@@ -183,10 +176,8 @@
     <button type="button" class="btn-engrenagem" onclick="abrirConfig()" title="Painel Admin">⚙️</button>
     <h2>Teste Beta • Gerador</h2>
     <p>As keys geradas aqui são salvas no servidor:</p>
-    
     <label for="campoNome">Texto personalizado (máx. 12 caracteres):</label>
     <input type="text" id="campoNome" maxlength="12" placeholder="Ex: joao123">
-
     <label>Tempo de duração da key:</label>
     <div class="linha-tempo">
       <input type="number" id="valorTempo" value="24" min="1" max="999">
@@ -196,17 +187,14 @@
         <option value="d">Dias</option>
       </select>
     </div>
-
     <div class="menu-botoes">
       <button type="button" onclick="gerarPadrao()">1 • GERAR KEY PADRÃO</button>
       <button type="button" class="btn-secundario" onclick="gerarPersonalizada()">2 • GERAR PERSONALIZADA</button>
     </div>
-
     <div class="box-res" id="painelResultado">
       <input type="text" id="saidaKey" readonly>
       <button type="button" class="btn-copiar" onclick="copiar()">COPIAR KEY</button>
     </div>
-
     <div id="aviso"></div>
   </div>
 
@@ -214,134 +202,37 @@
     <button type="button" class="btn-engrenagem" onclick="fecharConfig()" title="Voltar">✕</button>
     <h2>Controle do Script</h2>
     <p>Gerencie keys, usuários banidos e status:</p>
-
     <div class="abas-admin">
       <button type="button" id="tabBtnKeys" onclick="mudarAbaAdmin('keys')">🔑 Keys & Usuários</button>
       <button type="button" id="tabBtnSeg" class="btn-secundario" onclick="mudarAbaAdmin('seg')">🛡️ Anti-VPN & IP</button>
     </div>
-
     <div id="abaKeys">
       <div class="box-status-linha">
         <span>⚡ Status do Script:</span>
         <button type="button" class="btn-mini" id="btnScriptGlobal" onclick="alternarScriptGlobal()">CARREGANDO...</button>
       </div>
-
       <label>🔑 Keys no Servidor (<span id="contKeys">0</span>):</label>
       <div class="lista-scroll" id="listaKeysFirebase">Carregando...</div>
       <button type="button" class="btn-secundario" style="margin-top:6px;padding:8px;font-size:11px;" onclick="carregarDadosFirebase()">🔄 ATUALIZAR LISTA</button>
-
       <label style="margin-top: 12px;">🔨 Banir Usuário (Nick do Roblox ou UserId):</label>
       <div style="display:flex; gap:6px;">
         <input type="text" id="inputBanUser" maxlength="30" placeholder="Ex: NomeDoJogador" style="margin-bottom:0;">
         <button type="button" class="btn-perigo" style="width:95px;" onclick="banirUsuarioFirebase()">BANIR</button>
       </div>
-
       <label style="margin-top: 10px;">🚫 Usuários Banidos no Script:</label>
       <div class="lista-scroll" id="listaUsersBanidos" style="max-height:100px;">Carregando...</div>
     </div>
-
     <div id="abaSeg" style="display: none;">
       <div class="box-status-linha">
         <span>🛡️ Proteção Anti-VPN:</span>
         <button type="button" class="btn-mini" id="btnAntiVpn" onclick="alternarAntiVpn()">ATIVADO</button>
       </div>
-
       <label for="inputIpBan">🔨 Banir IP do site:</label>
       <input type="text" id="inputIpBan" maxlength="45" placeholder="Ex: 189.45.12.90">
       <button type="button" class="btn-perigo" onclick="banirIp()">BANIR IP</button>
-
       <label style="margin-top: 10px;">🚫 IPs na Lista Negra:</label>
       <div class="lista-scroll" id="listaBanidos"></div>
     </div>
-
-    <div id="avisoConfig" style="color: #00eb91; font-size: 12px; margin-top: 8px;"></div>
-  </div>
-<body>
-  <div class="card" id="telaBloqueio">
-    <h2>Acesso Restrito</h2>
-    <p>Digite a senha e aguarde a verificação do seu IP:</p>
-    <label for="campoSenha">Senha do Administrador:</label>
-    <input type="password" id="campoSenha" maxlength="30" placeholder="Digite sua senha..." onkeydown="if(event.key==='Enter') verificarAcesso()">
-    <button type="button" onclick="verificarAcesso()">ENTRAR</button>
-    <div id="avisoBloqueio">Verificando IP e segurança...</div>
-    <div class="ip-atual" id="textoMeuIp">Seu IP atual: carregando...</div>
-  </div>
-
-  <div class="card" id="telaGerador" style="display: none;">
-    <button type="button" class="btn-engrenagem" onclick="abrirConfig()" title="Painel Admin">⚙️</button>
-    <h2>Teste Beta • Gerador</h2>
-    <p>As keys geradas aqui são salvas no servidor:</p>
-    
-    <label for="campoNome">Texto personalizado (máx. 12 caracteres):</label>
-    <input type="text" id="campoNome" maxlength="12" placeholder="Ex: joao123">
-
-    <label>Tempo de duração da key:</label>
-    <div class="linha-tempo">
-      <input type="number" id="valorTempo" value="24" min="1" max="999">
-      <select id="unidadeTempo">
-        <option value="m">Minutos</option>
-        <option value="h" selected>Horas</option>
-        <option value="d">Dias</option>
-      </select>
-    </div>
-
-    <div class="menu-botoes">
-      <button type="button" onclick="gerarPadrao()">1 • GERAR KEY PADRÃO</button>
-      <button type="button" class="btn-secundario" onclick="gerarPersonalizada()">2 • GERAR PERSONALIZADA</button>
-    </div>
-
-    <div class="box-res" id="painelResultado">
-      <input type="text" id="saidaKey" readonly>
-      <button type="button" class="btn-copiar" onclick="copiar()">COPIAR KEY</button>
-    </div>
-
-    <div id="aviso"></div>
-  </div>
-
-  <div class="card" id="telaConfig" style="display: none;">
-    <button type="button" class="btn-engrenagem" onclick="fecharConfig()" title="Voltar">✕</button>
-    <h2>Controle do Script</h2>
-    <p>Gerencie keys, usuários banidos e status:</p>
-
-    <div class="abas-admin">
-      <button type="button" id="tabBtnKeys" onclick="mudarAbaAdmin('keys')">🔑 Keys & Usuários</button>
-      <button type="button" id="tabBtnSeg" class="btn-secundario" onclick="mudarAbaAdmin('seg')">🛡️ Anti-VPN & IP</button>
-    </div>
-
-    <div id="abaKeys">
-      <div class="box-status-linha">
-        <span>⚡ Status do Script:</span>
-        <button type="button" class="btn-mini" id="btnScriptGlobal" onclick="alternarScriptGlobal()">CARREGANDO...</button>
-      </div>
-
-      <label>🔑 Keys no Servidor (<span id="contKeys">0</span>):</label>
-      <div class="lista-scroll" id="listaKeysFirebase">Carregando...</div>
-      <button type="button" class="btn-secundario" style="margin-top:6px;padding:8px;font-size:11px;" onclick="carregarDadosFirebase()">🔄 ATUALIZAR LISTA</button>
-
-      <label style="margin-top: 12px;">🔨 Banir Usuário (Nick do Roblox ou UserId):</label>
-      <div style="display:flex; gap:6px;">
-        <input type="text" id="inputBanUser" maxlength="30" placeholder="Ex: NomeDoJogador" style="margin-bottom:0;">
-        <button type="button" class="btn-perigo" style="width:95px;" onclick="banirUsuarioFirebase()">BANIR</button>
-      </div>
-
-      <label style="margin-top: 10px;">🚫 Usuários Banidos no Script:</label>
-      <div class="lista-scroll" id="listaUsersBanidos" style="max-height:100px;">Carregando...</div>
-    </div>
-
-    <div id="abaSeg" style="display: none;">
-      <div class="box-status-linha">
-        <span>🛡️ Proteção Anti-VPN:</span>
-        <button type="button" class="btn-mini" id="btnAntiVpn" onclick="alternarAntiVpn()">ATIVADO</button>
-      </div>
-
-      <label for="inputIpBan">🔨 Banir IP do site:</label>
-      <input type="text" id="inputIpBan" maxlength="45" placeholder="Ex: 189.45.12.90">
-      <button type="button" class="btn-perigo" onclick="banirIp()">BANIR IP</button>
-
-      <label style="margin-top: 10px;">🚫 IPs na Lista Negra:</label>
-      <div class="lista-scroll" id="listaBanidos"></div>
-    </div>
-
     <div id="avisoConfig" style="color: #00eb91; font-size: 12px; margin-top: 8px;"></div>
   </div>
   <script>
@@ -578,6 +469,7 @@
       campoSaida.setSelectionRange(0, 99999);
       try { document.execCommand("copy"); } catch (e) {}
     }
+
     function abrirConfig() {
       document.getElementById("telaGerador").style.display = "none";
       document.getElementById("telaConfig").style.display = "block";
@@ -817,4 +709,3 @@
   </script>
 </body>
 </html>
-
