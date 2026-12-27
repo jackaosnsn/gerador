@@ -23,7 +23,7 @@
       border-radius: 14px;
       padding: 24px 20px;
       width: 100%;
-      max-width: 360px;
+      max-width: 390px;
       text-align: center;
     }
     .btn-engrenagem {
@@ -63,24 +63,10 @@
       font-size: 14px;
       margin-bottom: 12px;
     }
-    .linha-tempo {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .linha-tempo input {
-      width: 45%;
-      margin-bottom: 0;
-    }
-    .linha-tempo select {
-      width: 55%;
-      margin-bottom: 0;
-    }
-    .menu-botoes {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .linha-tempo { display: flex; gap: 8px; margin-bottom: 12px; }
+    .linha-tempo input { width: 45%; margin-bottom: 0; }
+    .linha-tempo select { width: 55%; margin-bottom: 0; }
+    .menu-botoes { display: flex; flex-direction: column; gap: 8px; }
     button {
       width: 100%;
       padding: 12px;
@@ -93,15 +79,8 @@
       cursor: pointer;
     }
     button:active { opacity: 0.85; }
-    .btn-secundario {
-      background: #222634;
-      color: #00eb91;
-      border: 1px solid #00eb91;
-    }
-    .btn-perigo {
-      background: #ff4757;
-      color: #fff;
-    }
+    .btn-secundario { background: #222634; color: #00eb91; border: 1px solid #00eb91; }
+    .btn-perigo { background: #ff4757; color: #fff; }
     .box-res {
       margin-top: 16px;
       padding: 12px;
@@ -116,7 +95,7 @@
       border: none;
       color: #00eb91;
       font-weight: bold;
-      font-size: 16px;
+      font-size: 15px;
       text-align: center;
       margin-bottom: 8px;
     }
@@ -138,13 +117,17 @@
       color: #8a92a8;
       word-break: break-all;
     }
-    .lista-banidos {
-      margin-top: 8px;
-      max-height: 120px;
+    .lista-scroll {
+      margin-top: 6px;
+      max-height: 155px;
       overflow-y: auto;
       text-align: left;
+      background: #11131a;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid #2a2d3a;
     }
-    .item-banido {
+    .item-lista {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -153,16 +136,17 @@
       padding: 8px 10px;
       border-radius: 6px;
       margin-bottom: 6px;
-      font-size: 12px;
-    }
-    .btn-desban {
-      width: auto;
-      padding: 4px 10px;
       font-size: 11px;
-      background: #00eb91;
-      color: #0c1210;
+      gap: 6px;
     }
-    .box-vpn {
+    .btn-mini {
+      width: auto;
+      padding: 5px 9px;
+      font-size: 10px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .box-status-linha {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -170,53 +154,43 @@
       border: 1px solid #2a2d3a;
       padding: 10px 12px;
       border-radius: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 13px;
     }
-    .btn-toggle-vpn {
-      width: auto;
-      padding: 6px 12px;
-      font-size: 11px;
-    }
-    .linha-dupla {
+    .abas-admin {
       display: flex;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    .linha-dupla button {
-      padding: 9px;
-      font-size: 12px;
+    .abas-admin button {
+      padding: 8px;
+      font-size: 11px;
     }
   </style>
 </head>
 <body>
-  <!-- TELA DE BLOQUEIO (SENHA + IP + ANTI-VPN) -->
   <div class="card" id="telaBloqueio">
     <h2>Acesso Restrito</h2>
     <p>Digite a senha e aguarde a verificação do seu IP:</p>
-
     <label for="campoSenha">Senha do Administrador:</label>
-    <input type="password" id="campoSenha" placeholder="Digite sua senha..." onkeydown="if(event.key==='Enter') verificarAcesso()">
-
+    <input type="password" id="campoSenha" maxlength="30" placeholder="Digite sua senha..." onkeydown="if(event.key==='Enter') verificarAcesso()">
     <button type="button" onclick="verificarAcesso()">ENTRAR</button>
-
     <div id="avisoBloqueio">Verificando IP e segurança...</div>
     <div class="ip-atual" id="textoMeuIp">Seu IP atual: carregando...</div>
   </div>
 
-  <!-- GERADOR DE KEY -->
   <div class="card" id="telaGerador" style="display: none;">
-    <button type="button" class="btn-engrenagem" onclick="abrirConfig()" title="Segurança">⚙️</button>
+    <button type="button" class="btn-engrenagem" onclick="abrirConfig()" title="Painel Admin">⚙️</button>
     <h2>Teste Beta • Gerador</h2>
-    <p>Configure sua key abaixo:</p>
+    <p>As keys geradas aqui são salvas no servidor:</p>
     
-    <label for="campoNome">Texto personalizado (Opção 2):</label>
-    <input type="text" id="campoNome" placeholder="Digite qualquer palavra...">
+    <label for="campoNome">Texto personalizado (máx. 12 caracteres):</label>
+    <input type="text" id="campoNome" maxlength="12" placeholder="Ex: joao123">
 
-    <label>3 • Modificar tempo da key:</label>
+    <label>Tempo de duração da key:</label>
     <div class="linha-tempo">
-      <input type="number" id="valorTempo" value="24" min="1" oninput="atualizarTempo()">
-      <select id="unidadeTempo" onchange="atualizarTempo()">
+      <input type="number" id="valorTempo" value="24" min="1" max="999">
+      <select id="unidadeTempo">
         <option value="m">Minutos</option>
         <option value="h" selected>Horas</option>
         <option value="d">Dias</option>
@@ -224,8 +198,8 @@
     </div>
 
     <div class="menu-botoes">
-      <button type="button" onclick="gerarPadrao()">1 • GERADOR PADRÃO</button>
-      <button type="button" class="btn-secundario" onclick="gerarPersonalizada()">2 • TEXTO VIRA KEY</button>
+      <button type="button" onclick="gerarPadrao()">1 • GERAR KEY PADRÃO</button>
+      <button type="button" class="btn-secundario" onclick="gerarPersonalizada()">2 • GERAR PERSONALIZADA</button>
     </div>
 
     <div class="box-res" id="painelResultado">
@@ -236,103 +210,174 @@
     <div id="aviso"></div>
   </div>
 
-  <!-- PAINEL DA ENGRENAGEM (BANIR / DESBANIR / ANTI-VPN / NOTIFICAÇÕES) -->
   <div class="card" id="telaConfig" style="display: none;">
     <button type="button" class="btn-engrenagem" onclick="fecharConfig()" title="Voltar">✕</button>
-    <h2>Segurança & Alertas</h2>
-    <p>Anti-VPN, Banimento e Notificações:</p>
+    <h2>Controle do Script</h2>
+    <p>Gerencie keys, usuários banidos e status:</p>
 
-    <div class="box-vpn">
-      <span>🛡️ Proteção Anti-VPN:</span>
-      <button type="button" class="btn-toggle-vpn" id="btnAntiVpn" onclick="alternarAntiVpn()">ATIVADO</button>
+    <div class="abas-admin">
+      <button type="button" id="tabBtnKeys" onclick="mudarAbaAdmin('keys')">🔑 Keys & Usuários</button>
+      <button type="button" id="tabBtnSeg" class="btn-secundario" onclick="mudarAbaAdmin('seg')">🛡️ Anti-VPN & IP</button>
     </div>
 
-    <label for="inputWebhook">🔔 Webhook Discord (Notificações):</label>
-    <input type="text" id="inputWebhook" placeholder="Cole a URL do Webhook aqui...">
-    <div class="linha-dupla">
-      <button type="button" onclick="salvarWebhook()">SALVAR WEBHOOK</button>
-      <button type="button" class="btn-secundario" onclick="testarWebhook()">TESTAR ALERTA</button>
+    <div id="abaKeys">
+      <div class="box-status-linha">
+        <span>⚡ Status do Script:</span>
+        <button type="button" class="btn-mini" id="btnScriptGlobal" onclick="alternarScriptGlobal()">CARREGANDO...</button>
+      </div>
+
+      <label>🔑 Keys no Servidor (<span id="contKeys">0</span>):</label>
+      <div class="lista-scroll" id="listaKeysFirebase">Carregando...</div>
+      <button type="button" class="btn-secundario" style="margin-top:6px;padding:8px;font-size:11px;" onclick="carregarDadosFirebase()">🔄 ATUALIZAR LISTA</button>
+
+      <label style="margin-top: 12px;">🔨 Banir Usuário (Nick do Roblox ou UserId):</label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="inputBanUser" maxlength="30" placeholder="Ex: NomeDoJogador" style="margin-bottom:0;">
+        <button type="button" class="btn-perigo" style="width:95px;" onclick="banirUsuarioFirebase()">BANIR</button>
+      </div>
+
+      <label style="margin-top: 10px;">🚫 Usuários Banidos no Script:</label>
+      <div class="lista-scroll" id="listaUsersBanidos" style="max-height:100px;">Carregando...</div>
     </div>
 
-    <label for="inputIpBan">🔨 Banir IP manualmente:</label>
-    <input type="text" id="inputIpBan" placeholder="Ex: 189.45.12.90">
-    <button type="button" class="btn-perigo" onclick="banirIp()">BANIR IP</button>
+    <div id="abaSeg" style="display: none;">
+      <div class="box-status-linha">
+        <span>🛡️ Proteção Anti-VPN:</span>
+        <button type="button" class="btn-mini" id="btnAntiVpn" onclick="alternarAntiVpn()">ATIVADO</button>
+      </div>
 
-    <label style="margin-top: 12px;">🚫 IPs na Lista Negra:</label>
-    <div class="lista-banidos" id="listaBanidos"></div>
+      <label for="inputIpBan">🔨 Banir IP do site:</label>
+      <input type="text" id="inputIpBan" maxlength="45" placeholder="Ex: 189.45.12.90">
+      <button type="button" class="btn-perigo" onclick="banirIp()">BANIR IP</button>
 
-    <label style="margin-top: 12px;">📋 Últimos Acessos e Banimentos:</label>
-    <div class="lista-banidos" id="listaLogs"></div>
+      <label style="margin-top: 10px;">🚫 IPs na Lista Negra:</label>
+      <div class="lista-scroll" id="listaBanidos"></div>
+    </div>
 
-    <button type="button" class="btn-secundario" style="margin-top: 10px;" onclick="copiarCodigoBan()">COPIAR LISTA P/ GITHUB</button>
     <div id="avisoConfig" style="color: #00eb91; font-size: 12px; margin-top: 8px;"></div>
   </div>
+<body>
+  <div class="card" id="telaBloqueio">
+    <h2>Acesso Restrito</h2>
+    <p>Digite a senha e aguarde a verificação do seu IP:</p>
+    <label for="campoSenha">Senha do Administrador:</label>
+    <input type="password" id="campoSenha" maxlength="30" placeholder="Digite sua senha..." onkeydown="if(event.key==='Enter') verificarAcesso()">
+    <button type="button" onclick="verificarAcesso()">ENTRAR</button>
+    <div id="avisoBloqueio">Verificando IP e segurança...</div>
+    <div class="ip-atual" id="textoMeuIp">Seu IP atual: carregando...</div>
+  </div>
 
+  <div class="card" id="telaGerador" style="display: none;">
+    <button type="button" class="btn-engrenagem" onclick="abrirConfig()" title="Painel Admin">⚙️</button>
+    <h2>Teste Beta • Gerador</h2>
+    <p>As keys geradas aqui são salvas no servidor:</p>
+    
+    <label for="campoNome">Texto personalizado (máx. 12 caracteres):</label>
+    <input type="text" id="campoNome" maxlength="12" placeholder="Ex: joao123">
+
+    <label>Tempo de duração da key:</label>
+    <div class="linha-tempo">
+      <input type="number" id="valorTempo" value="24" min="1" max="999">
+      <select id="unidadeTempo">
+        <option value="m">Minutos</option>
+        <option value="h" selected>Horas</option>
+        <option value="d">Dias</option>
+      </select>
+    </div>
+
+    <div class="menu-botoes">
+      <button type="button" onclick="gerarPadrao()">1 • GERAR KEY PADRÃO</button>
+      <button type="button" class="btn-secundario" onclick="gerarPersonalizada()">2 • GERAR PERSONALIZADA</button>
+    </div>
+
+    <div class="box-res" id="painelResultado">
+      <input type="text" id="saidaKey" readonly>
+      <button type="button" class="btn-copiar" onclick="copiar()">COPIAR KEY</button>
+    </div>
+
+    <div id="aviso"></div>
+  </div>
+
+  <div class="card" id="telaConfig" style="display: none;">
+    <button type="button" class="btn-engrenagem" onclick="fecharConfig()" title="Voltar">✕</button>
+    <h2>Controle do Script</h2>
+    <p>Gerencie keys, usuários banidos e status:</p>
+
+    <div class="abas-admin">
+      <button type="button" id="tabBtnKeys" onclick="mudarAbaAdmin('keys')">🔑 Keys & Usuários</button>
+      <button type="button" id="tabBtnSeg" class="btn-secundario" onclick="mudarAbaAdmin('seg')">🛡️ Anti-VPN & IP</button>
+    </div>
+
+    <div id="abaKeys">
+      <div class="box-status-linha">
+        <span>⚡ Status do Script:</span>
+        <button type="button" class="btn-mini" id="btnScriptGlobal" onclick="alternarScriptGlobal()">CARREGANDO...</button>
+      </div>
+
+      <label>🔑 Keys no Servidor (<span id="contKeys">0</span>):</label>
+      <div class="lista-scroll" id="listaKeysFirebase">Carregando...</div>
+      <button type="button" class="btn-secundario" style="margin-top:6px;padding:8px;font-size:11px;" onclick="carregarDadosFirebase()">🔄 ATUALIZAR LISTA</button>
+
+      <label style="margin-top: 12px;">🔨 Banir Usuário (Nick do Roblox ou UserId):</label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="inputBanUser" maxlength="30" placeholder="Ex: NomeDoJogador" style="margin-bottom:0;">
+        <button type="button" class="btn-perigo" style="width:95px;" onclick="banirUsuarioFirebase()">BANIR</button>
+      </div>
+
+      <label style="margin-top: 10px;">🚫 Usuários Banidos no Script:</label>
+      <div class="lista-scroll" id="listaUsersBanidos" style="max-height:100px;">Carregando...</div>
+    </div>
+
+    <div id="abaSeg" style="display: none;">
+      <div class="box-status-linha">
+        <span>🛡️ Proteção Anti-VPN:</span>
+        <button type="button" class="btn-mini" id="btnAntiVpn" onclick="alternarAntiVpn()">ATIVADO</button>
+      </div>
+
+      <label for="inputIpBan">🔨 Banir IP do site:</label>
+      <input type="text" id="inputIpBan" maxlength="45" placeholder="Ex: 189.45.12.90">
+      <button type="button" class="btn-perigo" onclick="banirIp()">BANIR IP</button>
+
+      <label style="margin-top: 10px;">🚫 IPs na Lista Negra:</label>
+      <div class="lista-scroll" id="listaBanidos"></div>
+    </div>
+
+    <div id="avisoConfig" style="color: #00eb91; font-size: 12px; margin-top: 8px;"></div>
+  </div>
   <script>
-    // ==========================================
-    // CONFIGURAÇÃO DO ADMINISTRADOR
-    // ==========================================
     var SENHA_ADMIN = "amoasde12";
+    var HOST_FB = ["devesp-keys-default-rtdb", "firebaseio", "com"].join(".");
+    var FIREBASE_URL = "https://" + HOST_FB;
 
-    var IPS_PERMITIDOS = [
-      "179.127.77.20"
-    ];
-
-    var IPS_BLOQUEADOS_PADRAO = [
-      "0.0.0.0"
-    ];
-
-    // Seu Webhook já configurado:
+    var IPS_PERMITIDOS = ["179.127.77.20"];
+    var IPS_BLOQUEADOS_PADRAO = ["0.0.0.0"];
     var WEBHOOK_DISCORD_PADRAO = "https://" + "discord.com" + "/api/webhooks/1586309023613849602/Z8iV8mZAHDhA8bRqNptlb_yAt8pfkf0TuYIz1ILVrlb4gK3gFQg2V2KvgHlcnMGDHbsW";
-
     var ANTI_VPN_ATIVO = true;
-    // ==========================================
 
     var ipVisitante = "";
     var infoProvedor = "Desconhecido";
     var vpnDetectada = false;
-
-    function obterWebhook() {
-      var salvo = localStorage.getItem("webhook_discord_url");
-      if (salvo && salvo.trim() !== "") return salvo.trim();
-      return WEBHOOK_DISCORD_PADRAO;
-    }
-
-    function registrarLogLocal(status, ip, detalhe) {
-      var logs = [];
-      try {
-        logs = JSON.parse(localStorage.getItem("logs_seguranca_ip") || "[]");
-      } catch (e) {}
-      var agora = new Date().toLocaleString("pt-BR");
-      logs.unshift({ data: agora, status: status, ip: ip, detalhe: detalhe });
-      if (logs.length > 25) logs = logs.slice(0, 25);
-      localStorage.setItem("logs_seguranca_ip", JSON.stringify(logs));
-    }
+    var scriptAtivoCache = true;
 
     function enviarNotificacao(titulo, ip, detalhe, corHex) {
-      registrarLogLocal(titulo, ip, detalhe);
-      var url = obterWebhook();
-      if (!url) return;
-
-      var payload = {
-        username: "Segurança Gerador",
-        embeds: [{
-          title: titulo,
-          color: corHex || 60305,
-          fields: [
-            { name: "IP", value: "`" + ip + "`", inline: true },
-            { name: "Provedor / Local", value: infoProvedor, inline: true },
-            { name: "Detalhes", value: detalhe, inline: false }
-          ],
-          footer: { text: "Horário: " + new Date().toLocaleString("pt-BR") }
-        }]
-      };
-
+      if (!WEBHOOK_DISCORD_PADRAO) return;
       try {
-        fetch(url, {
+        fetch(WEBHOOK_DISCORD_PADRAO, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            username: "Segurança Gerador",
+            embeds: [{
+              title: titulo,
+              color: corHex || 60305,
+              fields: [
+                { name: "IP", value: "`" + ip + "`", inline: true },
+                { name: "Provedor", value: infoProvedor, inline: true },
+                { name: "Detalhes", value: detalhe, inline: false }
+              ],
+              footer: { text: new Date().toLocaleString("pt-BR") }
+            }]
+          }),
           keepalive: true
         });
       } catch (e) {}
@@ -340,8 +385,7 @@
 
     function obterAntiVpnStatus() {
       var salvo = localStorage.getItem("anti_vpn_ativo");
-      if (salvo === null) return ANTI_VPN_ATIVO;
-      return salvo === "true";
+      return salvo === null ? ANTI_VPN_ATIVO : salvo === "true";
     }
 
     function obterListaNegra() {
@@ -349,10 +393,9 @@
       var lista = IPS_BLOQUEADOS_PADRAO.slice();
       if (salvos) {
         try {
-          var arr = JSON.parse(salvos);
-          for (var i = 0; i < arr.length; i++) {
-            if (lista.indexOf(arr[i]) === -1) lista.push(arr[i]);
-          }
+          JSON.parse(salvos).forEach(function(ip) {
+            if (lista.indexOf(ip) === -1) lista.push(ip);
+          });
         } catch (e) {}
       }
       return lista;
@@ -361,200 +404,366 @@
     function salvarListaNegra(lista) {
       localStorage.setItem("lista_negra_ips", JSON.stringify(lista));
     }
+
     function derrubarPagina(titulo, mensagem) {
-      document.open();
-      document.write(
-        '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>' + titulo + '</title></head>' +
-        '<body style="background:#070709;color:#ff4444;font-family:Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;margin:0;text-align:center;padding:20px;">' +
-        '<h1 style="margin:0 0 10px 0;font-size:22px;">' + titulo + '</h1>' +
-        '<p style="color:#888;font-size:13px;margin:0;">' + mensagem + '</p>' +
-        '</body></html>'
-      );
-      document.close();
-    }
-
-    var PROVEDORES_VPN = [
-      "vpn", "proxy", "nord", "expressvpn", "proton", "mullvad", "surfshark",
-      "cyberghost", "private internet", "windscribe", "m247", "digitalocean",
-      "amazon", "aws", "google cloud", "microsoft azure", "ovh", "hetzner",
-      "linode", "vultr", "contabo", "choopa", "datacamp", "tzulo", "tor exit",
-      "cloudflare warp", "hostinger", "leaseweb", "scaleway", "oracle cloud"
-    ];
-
-    function provedorEhVpn(textoOrg) {
-      if (!textoOrg) return false;
-      var lower = String(textoOrg).toLowerCase();
-      for (var i = 0; i < PROVEDORES_VPN.length; i++) {
-        if (lower.indexOf(PROVEDORES_VPN[i]) !== -1) return true;
-      }
-      return false;
+      document.body.innerHTML = "";
+      document.body.style.background = "#070709";
+      document.body.style.color = "#ff4444";
+      var box = document.createElement("div");
+      box.style.textAlign = "center";
+      var h1 = document.createElement("h1");
+      h1.textContent = titulo;
+      var p = document.createElement("p");
+      p.style.color = "#888";
+      p.textContent = mensagem;
+      box.appendChild(h1);
+      box.appendChild(p);
+      document.body.appendChild(box);
     }
 
     async function checarAntiVpn(ip) {
       var isAdmin = IPS_PERMITIDOS.indexOf(ip) !== -1;
-
       try {
         var res = await fetch("https://" + "ipwho.is" + "/" + ip, { cache: "no-store" });
         if (res.ok) {
-          var dados = await res.json();
-          if (dados && dados.success !== false) {
-            var org = (dados.connection && (dados.connection.org || dados.connection.isp)) || "";
-            var cidade = dados.city ? (dados.city + " - " + (dados.country_code || "")) : "";
-            infoProvedor = (org + " " + cidade).trim() || "Desconhecido";
-
-            if (!isAdmin && obterAntiVpnStatus()) {
-              if (dados.security && (dados.security.vpn || dados.security.proxy || dados.security.tor || dados.security.hosting)) {
-                return true;
-              }
-              if (provedorEhVpn(org)) return true;
+          var d = await res.json();
+          if (d && d.success !== false) {
+            var org = (d.connection && (d.connection.org || d.connection.isp)) || "";
+            infoProvedor = (org + " " + (d.city || "")).trim() || "Desconhecido";
+            if (!isAdmin && obterAntiVpnStatus() && d.security && (d.security.vpn || d.security.proxy || d.security.tor || d.security.hosting)) {
+              return true;
             }
-            return false;
           }
         }
       } catch (e) {}
-
-      try {
-        var res2 = await fetch("https://" + "ipapi.co" + "/" + ip + "/json/", { cache: "no-store" });
-        if (res2.ok) {
-          var dados2 = await res2.json();
-          var org2 = (dados2 && (dados2.org || dados2.asn)) || "";
-          infoProvedor = org2 || "Desconhecido";
-          if (!isAdmin && obterAntiVpnStatus() && provedorEhVpn(org2)) return true;
-        }
-      } catch (e) {}
-
       return false;
     }
 
     async function aplicarIp(ip) {
       if (!ip) return;
       ipVisitante = String(ip).trim();
-
       var ehVpn = await checarAntiVpn(ipVisitante);
 
-      if (localStorage.getItem("banido_por_vpn") === "true" && IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
-        enviarNotificacao("🚫 TENTATIVA DE ACESSO (JÁ BANIDO)", ipVisitante, "Navegador já marcado anteriormente por uso de VPN.", 16729943);
-        derrubarPagina("403 • BANIDO PERMANENTEMENTE", "Seu acesso foi banido por tentativa de uso de VPN/Proxy.");
-        return;
-      }
-
       if (obterListaNegra().indexOf(ipVisitante) !== -1) {
-        enviarNotificacao("⛔ IP NA LISTA NEGRA BLOQUEADO", ipVisitante, "Tentou abrir a página mas está banido.", 16729943);
-        derrubarPagina("403 • ACESSO BANIDO", "Seu IP (" + ipVisitante + ") está na lista negra deste servidor.");
+        derrubarPagina("403 • ACESSO BANIDO", "Seu IP (" + ipVisitante + ") está bloqueado.");
         return;
       }
-
       if (ehVpn) {
         vpnDetectada = true;
         var lista = obterListaNegra();
-        if (lista.indexOf(ipVisitante) === -1) {
-          lista.push(ipVisitante);
-          salvarListaNegra(lista);
-        }
-        localStorage.setItem("banido_por_vpn", "true");
-        enviarNotificacao("🛡️ BAN INSTANTÂNEO • VPN DETECTADA", ipVisitante, "IP banido automaticamente por usar VPN/Proxy.", 16729943);
-        derrubarPagina("🛡️ BANIDO • VPN DETECTADA", "Uso de VPN/Proxy é proibido. Seu IP (" + ipVisitante + ") foi banido automaticamente.");
-        return;
-      }
-
-      document.getElementById("textoMeuIp").innerText = "Seu IP atual: " + ipVisitante + " (Protegido)";
-
-      if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
-        document.getElementById("avisoBloqueio").innerText = "Bloqueado: seu IP não tem permissão.";
-        enviarNotificacao("⚠️ VISITANTE NÃO AUTORIZADO", ipVisitante, "Abriu a tela de login, mas o IP não está na lista branca.", 16760576);
-      } else {
-        document.getElementById("avisoBloqueio").innerText = "";
-        enviarNotificacao("👀 IP AUTORIZADO NA TELA DE LOGIN", ipVisitante, "Aguardando digitar a senha.", 60305);
-      }
-    }
-
-    function buscarViaJsonp() {
-      window.receberIpJsonp = function(dados) {
-        if (dados && dados.ip) {
-          aplicarIp(dados.ip);
-        } else {
-          document.getElementById("textoMeuIp").innerText = "Erro ao obter IP. Verifique sua conexão.";
-          document.getElementById("avisoBloqueio").innerText = "Não foi possível verificar seu IP.";
-        }
-      };
-      var s = document.createElement("script");
-      s.src = "https://" + "api.ipify.org" + "?format=jsonp&callback=receberIpJsonp";
-      s.onerror = function() {
-        document.getElementById("textoMeuIp").innerText = "Erro ao obter IP. Verifique sua conexão.";
-        document.getElementById("avisoBloqueio").innerText = "Não foi possível verificar seu IP.";
-      };
-      document.body.appendChild(s);
-    }
-
-    async function buscarIpPublico() {
-      var fontes = [
-        { url: "https://" + "api.ipify.org" + "?format=json", tipo: "json" },
-        { url: "https://" + "api64.ipify.org" + "?format=json", tipo: "json" },
-        { url: "https://" + "https://cloudflare.com" + "/cdn-cgi/trace", tipo: "trace" },
-        { url: "https://" + "ipinfo.io" + "/json", tipo: "json" }
-      ];
-
-      for (var i = 0; i < fontes.length; i++) {
-        try {
-          var res = await fetch(fontes[i].url, { cache: "no-store" });
-          if (!res.ok) continue;
-
-          if (fontes[i].tipo === "trace") {
-            var texto = await res.text();
-            var match = texto.match(/ip=([^\n\r]+)/);
-            if (match && match[1]) {
-              aplicarIp(match[1]);
-              return;
-            }
-          } else {
-            var dados = await res.json();
-            if (dados && dados.ip) {
-              aplicarIp(dados.ip);
-              return;
-            }
-          }
-        } catch (e) {}
-      }
-
-      buscarViaJsonp();
-    }
-
-    buscarIpPublico();
-    function verificarAcesso() {
-      var senha = document.getElementById("campoSenha").value;
-      var aviso = document.getElementById("avisoBloqueio");
-
-      if (ipVisitante === "") {
-        aviso.innerText = "Aguarde a verificação de IP e Anti-VPN terminar...";
-        return;
-      }
-
-      if (vpnDetectada || (localStorage.getItem("banido_por_vpn") === "true" && IPS_PERMITIDOS.indexOf(ipVisitante) === -1)) {
+        lista.push(ipVisitante);
+        salvarListaNegra(lista);
+        enviarNotificacao("🛡️ VPN BLOQUEADA", ipVisitante, "IP banido por VPN.", 16729943);
         derrubarPagina("🛡️ BANIDO • VPN DETECTADA", "Uso de VPN/Proxy é proibido.");
         return;
       }
 
-      if (obterListaNegra().indexOf(ipVisitante) !== -1) {
-        derrubarPagina("403 • ACESSO BANIDO", "Seu IP (" + ipVisitante + ") está na lista negra deste servidor.");
-        return;
-      }
-
+      document.getElementById("textoMeuIp").innerText = "Seu IP atual: " + ipVisitante;
       if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) {
-        aviso.innerText = "Acesso negado! Seu IP (" + ipVisitante + ") não é autorizado.";
-        enviarNotificacao("🚨 TENTATIVA DE LOGIN BLOQUEADA", ipVisitante, "Tentou clicar em ENTRAR sem IP autorizado.", 16729943);
-        return;
+        document.getElementById("avisoBloqueio").innerText = "Bloqueado: seu IP não tem permissão.";
+      } else {
+        document.getElementById("avisoBloqueio").innerText = "";
       }
+    }
 
-      if (senha !== SENHA_ADMIN) {
-        aviso.innerText = "Senha incorreta!";
-        enviarNotificacao("❌ SENHA INCORRETA", ipVisitante, "Digitou a senha errada no painel.", 16760576);
-        return;
-      }
+    async function buscarIpPublico() {
+      try {
+        var res = await fetch("https://" + "api.ipify.org" + "?format=json", { cache: "no-store" });
+        var dados = await res.json();
+        if (dados && dados.ip) { aplicarIp(dados.ip); return; }
+      } catch (e) {}
+      try {
+        var res2 = await fetch("https://" + "ipinfo.io" + "/json", { cache: "no-store" });
+        var dados2 = await res2.json();
+        if (dados2 && dados2.ip) { aplicarIp(dados2.ip); }
+      } catch (e) {}
+    }
+    buscarIpPublico();
+
+    function verificarAcesso() {
+      var senha = document.getElementById("campoSenha").value;
+      var aviso = document.getElementById("avisoBloqueio");
+      if (ipVisitante === "") { aviso.innerText = "Aguarde verificar o IP..."; return; }
+      if (IPS_PERMITIDOS.indexOf(ipVisitante) === -1) { aviso.innerText = "IP não autorizado."; return; }
+      if (senha !== SENHA_ADMIN) { aviso.innerText = "Senha incorreta!"; return; }
 
       aviso.innerText = "";
-      enviarNotificacao("✅ ADMIN ENTROU NO PAINEL", ipVisitante, "Login realizado com sucesso!", 60305);
       document.getElementById("telaBloqueio").style.display = "none";
       document.getElementById("telaGerador").style.display = "block";
+    }
+
+    function calcularSegundos(qtd, unidade) {
+      if (unidade === "m") return qtd * 60;
+      if (unidade === "h") return qtd * 3600;
+      if (unidade === "d") return qtd * 86400;
+      return 86400;
+    }
+
+    async function registrarKeyNoFirebase(keyFinal, duracaoSeg) {
+      var aviso = document.getElementById("aviso");
+      aviso.style.color = "#ffcc00";
+      aviso.innerText = "Salvando key no servidor...";
+
+      var payload = {
+        valida: true,
+        bloqueada: false,
+        duracao: duracaoSeg,
+        criadaEm: Math.floor(Date.now() / 1000),
+        hwid: "",
+        usuario: "Aguardando uso",
+        userId: 0,
+        exp: 0
+      };
+
+      try {
+        var res = await fetch(FIREBASE_URL + "/keys/" + keyFinal + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          aviso.style.color = "#00eb91";
+          aviso.innerText = "Key salva no servidor e copiada!";
+        } else {
+          aviso.style.color = "#ff5555";
+          aviso.innerText = "Erro ao salvar no Firebase (HTTP " + res.status + ")";
+        }
+      } catch (e) {
+        aviso.style.color = "#ff5555";
+        aviso.innerText = "Falha de conexão com o Firebase.";
+      }
+    }
+
+    function criarKeyComBase(base) {
+      var qtd = parseInt(document.getElementById("valorTempo").value, 10);
+      if (isNaN(qtd) || qtd < 1) qtd = 1;
+      if (qtd > 999) qtd = 999;
+      var unidade = document.getElementById("unidadeTempo").value;
+      var duracaoSeg = calcularSegundos(qtd, unidade);
+
+      var dia = Math.floor(Date.now() / 86400000);
+      var soma = 0;
+      for (var i = 0; i < base.length; i++) {
+        soma += base.charCodeAt(i) * (i + 3);
+      }
+      var codigo = ((soma + dia * 17) % 8999) + 1000;
+      var keyFinal = "beta_" + base + "_" + codigo + "_" + qtd + unidade;
+
+      var campoSaida = document.getElementById("saidaKey");
+      campoSaida.value = keyFinal;
+      document.getElementById("painelResultado").style.display = "block";
+      copiar();
+      registrarKeyNoFirebase(keyFinal, duracaoSeg);
+    }
+
+    function gerarPadrao() {
+      var base = "user" + Math.floor(100 + Math.random() * 899);
+      criarKeyComBase(base);
+    }
+
+    function gerarPersonalizada() {
+      var raw = document.getElementById("campoNome").value.trim().toLowerCase();
+      var base = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "").slice(0, 12);
+      if (base === "") {
+        document.getElementById("aviso").style.color = "#ff5555";
+        document.getElementById("aviso").innerText = "Digite letras ou números no campo acima!";
+        return;
+      }
+      criarKeyComBase(base);
+    }
+
+    function copiar() {
+      var campoSaida = document.getElementById("saidaKey");
+      campoSaida.select();
+      campoSaida.setSelectionRange(0, 99999);
+      try { document.execCommand("copy"); } catch (e) {}
+    }
+    function abrirConfig() {
+      document.getElementById("telaGerador").style.display = "none";
+      document.getElementById("telaConfig").style.display = "block";
+      document.getElementById("avisoConfig").innerText = "";
+      atualizarBotaoVpn();
+      renderizarBanidos();
+      carregarDadosFirebase();
+    }
+
+    function fecharConfig() {
+      document.getElementById("telaConfig").style.display = "none";
+      document.getElementById("telaGerador").style.display = "block";
+    }
+
+    function mudarAbaAdmin(aba) {
+      document.getElementById("abaKeys").style.display = aba === "keys" ? "block" : "none";
+      document.getElementById("abaSeg").style.display = aba === "seg" ? "block" : "none";
+      document.getElementById("tabBtnKeys").className = aba === "keys" ? "" : "btn-secundario";
+      document.getElementById("tabBtnSeg").className = aba === "seg" ? "" : "btn-secundario";
+    }
+
+    function formatarTempoRestante(exp) {
+      if (!exp || exp === 0) return "Ainda não ativada";
+      var rem = exp - Math.floor(Date.now() / 1000);
+      if (rem <= 0) return "EXPIRADA";
+      var d = Math.floor(rem / 86400);
+      var h = Math.floor((rem % 86400) / 3600);
+      var m = Math.floor((rem % 3600) / 60);
+      return (d > 0 ? d + "d " : "") + h + "h " + m + "m";
+    }
+
+    async function carregarDadosFirebase() {
+      var boxKeys = document.getElementById("listaKeysFirebase");
+      var boxBans = document.getElementById("listaUsersBanidos");
+      var btnGlobal = document.getElementById("btnScriptGlobal");
+
+      try {
+        var resAtivo = await fetch(FIREBASE_URL + "/script_ativo.json", { cache: "no-store" });
+        var valAtivo = await resAtivo.json();
+        scriptAtivoCache = (valAtivo !== false);
+        btnGlobal.innerText = scriptAtivoCache ? "ATIVADO" : "DESATIVADO";
+        btnGlobal.style.background = scriptAtivoCache ? "#00eb91" : "#ff4757";
+        btnGlobal.style.color = scriptAtivoCache ? "#0c1210" : "#fff";
+      } catch (e) {}
+
+      try {
+        var resKeys = await fetch(FIREBASE_URL + "/keys.json", { cache: "no-store" });
+        var keysObj = await resKeys.json();
+        boxKeys.innerHTML = "";
+        var total = 0;
+
+        if (keysObj && typeof keysObj === "object") {
+          Object.keys(keysObj).reverse().forEach(function(k) {
+            var info = keysObj[k];
+            if (!info) return;
+            total++;
+            var bloq = info.bloqueada === true;
+
+            var item = document.createElement("div");
+            item.className = "item-lista";
+
+            var colInfo = document.createElement("div");
+            colInfo.style.overflow = "hidden";
+            colInfo.style.textOverflow = "ellipsis";
+
+            var tituloKey = document.createElement("strong");
+            tituloKey.style.color = bloq ? "#ff5555" : "#00eb91";
+            tituloKey.textContent = k;
+
+            var br = document.createElement("br");
+
+            var subInfo = document.createElement("span");
+            subInfo.style.color = "#ccc";
+            subInfo.textContent = "User: " + (info.usuario || "Livre") + " • " + (bloq ? "BLOQUEADA" : formatarTempoRestante(info.exp));
+
+            colInfo.appendChild(tituloKey);
+            colInfo.appendChild(br);
+            colInfo.appendChild(subInfo);
+
+            var colBtns = document.createElement("div");
+            colBtns.style.display = "flex";
+            colBtns.style.flexDirection = "column";
+            colBtns.style.gap = "4px";
+
+            var btnToggle = document.createElement("button");
+            btnToggle.type = "button";
+            btnToggle.className = bloq ? "btn-mini" : "btn-mini btn-perigo";
+            btnToggle.textContent = bloq ? "ATIVAR" : "TIRAR DO AR";
+            btnToggle.onclick = function() { alternarBloqueioKey(k, !bloq); };
+
+            var btnDel = document.createElement("button");
+            btnDel.type = "button";
+            btnDel.className = "btn-mini btn-secundario";
+            btnDel.textContent = "APAGAR";
+            btnDel.onclick = function() { apagarKeyFirebase(k); };
+
+            colBtns.appendChild(btnToggle);
+            colBtns.appendChild(btnDel);
+
+            item.appendChild(colInfo);
+            item.appendChild(colBtns);
+            boxKeys.appendChild(item);
+          });
+        }
+        document.getElementById("contKeys").innerText = total;
+        if (total === 0) boxKeys.textContent = "Nenhuma key gerada.";
+      } catch (e) {
+        boxKeys.textContent = "Erro ao carregar keys.";
+      }
+
+      try {
+        var resBans = await fetch(FIREBASE_URL + "/banidos.json", { cache: "no-store" });
+        var bansObj = await resBans.json();
+        boxBans.innerHTML = "";
+        var countBan = 0;
+
+        if (bansObj && typeof bansObj === "object") {
+          Object.keys(bansObj).forEach(function(alvo) {
+            if (!bansObj[alvo]) return;
+            countBan++;
+            var item = document.createElement("div");
+            item.className = "item-lista";
+
+            var span = document.createElement("span");
+            span.textContent = "🚫 " + alvo;
+
+            var btnDesban = document.createElement("button");
+            btnDesban.type = "button";
+            btnDesban.className = "btn-mini";
+            btnDesban.textContent = "DESBANIR";
+            btnDesban.onclick = function() { desbanirUsuarioFirebase(alvo); };
+
+            item.appendChild(span);
+            item.appendChild(btnDesban);
+            boxBans.appendChild(item);
+          });
+        }
+        if (countBan === 0) boxBans.textContent = "Nenhum usuário banido.";
+      } catch (e) {}
+    }
+
+    async function alternarScriptGlobal() {
+      var novo = !scriptAtivoCache;
+      await fetch(FIREBASE_URL + "/script_ativo.json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(novo)
+      });
+      document.getElementById("avisoConfig").innerText = novo ? "Script ATIVADO para todos!" : "Script PAUSADO para todos!";
+      carregarDadosFirebase();
+    }
+
+    async function alternarBloqueioKey(keyName, bloquear) {
+      await fetch(FIREBASE_URL + "/keys/" + keyName + "/bloqueada.json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bloquear)
+      });
+      document.getElementById("avisoConfig").innerText = bloquear ? "Key " + keyName + " tirada do ar!" : "Key " + keyName + " reativada!";
+      carregarDadosFirebase();
+    }
+
+    async function apagarKeyFirebase(keyName) {
+      await fetch(FIREBASE_URL + "/keys/" + keyName + ".json", { method: "DELETE" });
+      document.getElementById("avisoConfig").innerText = "Key " + keyName + " apagada!";
+      carregarDadosFirebase();
+    }
+
+    async function banirUsuarioFirebase() {
+      var campo = document.getElementById("inputBanUser");
+      var alvo = campo.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      if (!alvo) return;
+      await fetch(FIREBASE_URL + "/banidos/" + alvo + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(true)
+      });
+      campo.value = "";
+      document.getElementById("avisoConfig").innerText = "Usuário '" + alvo + "' banido do script!";
+      carregarDadosFirebase();
+    }
+
+    async function desbanirUsuarioFirebase(alvo) {
+      await fetch(FIREBASE_URL + "/banidos/" + alvo + ".json", { method: "DELETE" });
+      document.getElementById("avisoConfig").innerText = "Usuário '" + alvo + "' desbanido!";
+      carregarDadosFirebase();
     }
 
     function atualizarBotaoVpn() {
@@ -566,211 +775,46 @@
     }
 
     function alternarAntiVpn() {
-      var novoStatus = !obterAntiVpnStatus();
-      localStorage.setItem("anti_vpn_ativo", String(novoStatus));
+      localStorage.setItem("anti_vpn_ativo", String(!obterAntiVpnStatus()));
       atualizarBotaoVpn();
-      document.getElementById("avisoConfig").innerText = "Anti-VPN " + (novoStatus ? "ativado!" : "desativado!");
-    }
-
-    function salvarWebhook() {
-      var url = document.getElementById("inputWebhook").value.trim();
-      localStorage.setItem("webhook_discord_url", url);
-      document.getElementById("avisoConfig").innerText = url ? "Webhook salvo! Clique em Testar Alerta." : "Usando Webhook padrão do código.";
-    }
-
-    function testarWebhook() {
-      var url = obterWebhook();
-      if (!url) {
-        document.getElementById("avisoConfig").innerText = "Cole a URL do Webhook do Discord primeiro!";
-        return;
-      }
-      enviarNotificacao("🔔 TESTE DE NOTIFICAÇÃO", ipVisitante || "127.0.0.1", "As notificações estão funcionando!", 60305);
-      document.getElementById("avisoConfig").innerText = "Notificação de teste enviada para o Discord!";
-      renderizarLogs();
-    }
-
-    function abrirConfig() {
-      document.getElementById("telaGerador").style.display = "none";
-      document.getElementById("telaConfig").style.display = "block";
-      document.getElementById("avisoConfig").innerText = "";
-      document.getElementById("inputWebhook").value = obterWebhook();
-      atualizarBotaoVpn();
-      renderizarBanidos();
-      renderizarLogs();
-    }
-
-    function fecharConfig() {
-      document.getElementById("telaConfig").style.display = "none";
-      document.getElementById("telaGerador").style.display = "block";
     }
 
     function renderizarBanidos() {
       var box = document.getElementById("listaBanidos");
       var lista = obterListaNegra();
       box.innerHTML = "";
-
-      for (var i = 0; i < lista.length; i++) {
-        if (lista[i] === "0.0.0.0") continue;
-        var div = document.createElement("div");
-        div.className = "item-banido";
-        div.innerHTML = '<span>' + lista[i] + '</span>' +
-          '<button type="button" class="btn-desban" onclick="desbanirIp(\'' + lista[i] + '\')">DESBANIR</button>';
-        box.appendChild(div);
-      }
-
-      if (box.innerHTML === "") {
-        box.innerHTML = '<div style="color:#8a92a8;font-size:12px;text-align:center;padding:8px;">Nenhum IP banido.</div>';
-      }
-    }
-
-    function renderizarLogs() {
-      var box = document.getElementById("listaLogs");
-      var logs = [];
-      try {
-        logs = JSON.parse(localStorage.getItem("logs_seguranca_ip") || "[]");
-      } catch (e) {}
-      box.innerHTML = "";
-
-      for (var i = 0; i < logs.length; i++) {
-        var div = document.createElement("div");
-        div.className = "item-banido";
-        div.style.flexDirection = "column";
-        div.style.alignItems = "flex-start";
-        div.innerHTML = '<strong style="color:#00eb91;">' + logs[i].status + '</strong>' +
-          '<span style="font-size:11px;color:#ccc;">IP: ' + logs[i].ip + ' • ' + logs[i].data + '</span>' +
-          '<span style="font-size:11px;color:#8a92a8;">' + logs[i].detalhe + '</span>';
-        box.appendChild(div);
-      }
-
-      if (box.innerHTML === "") {
-        box.innerHTML = '<div style="color:#8a92a8;font-size:12px;text-align:center;padding:8px;">Nenhum registro ainda.</div>';
-      }
+      lista.forEach(function(ip) {
+        if (ip === "0.0.0.0") return;
+        var item = document.createElement("div");
+        item.className = "item-lista";
+        var span = document.createElement("span");
+        span.textContent = ip;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-mini";
+        btn.textContent = "DESBANIR";
+        btn.onclick = function() { desbanirIp(ip); };
+        item.appendChild(span);
+        item.appendChild(btn);
+        box.appendChild(item);
+      });
+      if (box.innerHTML === "") box.textContent = "Nenhum IP banido.";
     }
 
     function banirIp() {
-      var campo = document.getElementById("inputIpBan");
-      var ip = campo.value.trim();
-      var aviso = document.getElementById("avisoConfig");
-
-      if (ip === "") {
-        aviso.innerText = "Digite um IP válido primeiro!";
-        return;
-      }
-
-      if (IPS_PERMITIDOS.indexOf(ip) !== -1) {
-        aviso.innerText = "Você não pode banir seu próprio IP autorizado!";
-        return;
-      }
-
+      var ip = document.getElementById("inputIpBan").value.trim();
+      if (!ip || IPS_PERMITIDOS.indexOf(ip) !== -1) return;
       var lista = obterListaNegra();
-      if (lista.indexOf(ip) === -1) {
-        lista.push(ip);
-        salvarListaNegra(lista);
-      }
-
-      campo.value = "";
-      aviso.innerText = "IP " + ip + " banido com sucesso!";
-      enviarNotificacao("🔨 IP BANIDO MANUALMENTE", ip, "Adicionado à lista negra pelo painel.", 16729943);
+      if (lista.indexOf(ip) === -1) { lista.push(ip); salvarListaNegra(lista); }
+      document.getElementById("inputIpBan").value = "";
       renderizarBanidos();
-      renderizarLogs();
     }
 
     function desbanirIp(ip) {
-      var lista = obterListaNegra().filter(function(item) {
-        return item !== ip;
-      });
-      IPS_BLOQUEADOS_PADRAO = IPS_BLOQUEADOS_PADRAO.filter(function(item) {
-        return item !== ip;
-      });
-      salvarListaNegra(lista);
-      localStorage.removeItem("banido_por_vpn");
-      document.getElementById("avisoConfig").innerText = "IP " + ip + " desbanido!";
-      enviarNotificacao("🔓 IP DESBANIDO", ip, "Removido da lista negra pelo painel.", 60305);
+      salvarListaNegra(obterListaNegra().filter(function(item) { return item !== ip; }));
       renderizarBanidos();
-      renderizarLogs();
-    }
-
-    function copiarCodigoBan() {
-      var lista = obterListaNegra().filter(function(item) { return item !== "0.0.0.0"; });
-      var texto = 'var IPS_BLOQUEADOS_PADRAO = ' + JSON.stringify(lista) + ';';
-      var temp = document.createElement("textarea");
-      temp.value = texto;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand("copy");
-      document.body.removeChild(temp);
-      document.getElementById("avisoConfig").innerText = "Linha copiada! Cole no GitHub para banir para todos.";
-    }
-    var ultimaBaseKey = "";
-
-    function gerarPadrao() {
-      var base = "user" + Math.floor(100 + Math.random() * 899);
-      var dia = Math.floor(Date.now() / 86400000);
-      var soma = 0;
-      for (var i = 0; i < base.length; i++) {
-        soma += base.charCodeAt(i) * (i + 3);
-      }
-
-      var codigo = ((soma + dia * 17) % 8999) + 1000;
-      ultimaBaseKey = "beta_" + base + "_" + codigo;
-
-      montarKeyFinal();
-    }
-
-    function gerarPersonalizada() {
-      var raw = document.getElementById("campoNome").value.trim().toLowerCase();
-      var base = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-
-      if (base === "") {
-        document.getElementById("aviso").innerText = "Digite letras ou números no campo acima!";
-        return;
-      }
-
-      var dia = Math.floor(Date.now() / 86400000);
-      var soma = 0;
-      for (var i = 0; i < base.length; i++) {
-        soma += base.charCodeAt(i) * (i + 3);
-      }
-
-      var codigo = ((soma + dia * 17) % 8999) + 1000;
-      ultimaBaseKey = "beta_" + base + "_" + codigo;
-
-      montarKeyFinal();
-    }
-
-    function atualizarTempo() {
-      if (ultimaBaseKey !== "") {
-        montarKeyFinal();
-      }
-    }
-
-    function montarKeyFinal() {
-      var qtd = parseInt(document.getElementById("valorTempo").value, 10);
-      if (isNaN(qtd) || qtd < 1) {
-        qtd = 1;
-      }
-      var unidade = document.getElementById("unidadeTempo").value;
-      var keyFinal = ultimaBaseKey + "_" + qtd + unidade;
-
-      var campoSaida = document.getElementById("saidaKey");
-      campoSaida.value = keyFinal;
-      document.getElementById("painelResultado").style.display = "block";
-      copiar();
-    }
-
-    function copiar() {
-      var campoSaida = document.getElementById("saidaKey");
-      campoSaida.select();
-      campoSaida.setSelectionRange(0, 99999);
-      try {
-        document.execCommand("copy");
-        document.getElementById("aviso").innerText = "Key copiada! Agora cole no Hub.";
-      } catch (e) {
-        document.getElementById("aviso").innerText = "Segure na key acima e clique em Copiar.";
-      }
     }
   </script>
-
 </body>
 </html>
 
