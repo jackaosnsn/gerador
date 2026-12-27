@@ -701,7 +701,6 @@
       document.body.removeChild(temp);
       document.getElementById("avisoConfig").innerText = "Linha copiada! Cole no GitHub para banir para todos.";
     }
-
     var ultimaBaseKey = "";
 
     function gerarPadrao() {
@@ -719,12 +718,23 @@
     }
 
     function gerarPersonalizada() {
-      var texto = document.getElementById("campoNome").value.trim();
-      if (texto === "") {
-        document.getElementById("aviso").innerText = "Digite algo no campo acima primeiro!";
+      var raw = document.getElementById("campoNome").value.trim().toLowerCase();
+      var base = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+
+      if (base === "") {
+        document.getElementById("aviso").innerText = "Digite letras ou números no campo acima!";
         return;
       }
-      ultimaBaseKey = texto;
+
+      var dia = Math.floor(Date.now() / 86400000);
+      var soma = 0;
+      for (var i = 0; i < base.length; i++) {
+        soma += base.charCodeAt(i) * (i + 3);
+      }
+
+      var codigo = ((soma + dia * 17) % 8999) + 1000;
+      ultimaBaseKey = "beta_" + base + "_" + codigo;
+
       montarKeyFinal();
     }
 
@@ -763,5 +773,4 @@
 
 </body>
 </html>
-
 
