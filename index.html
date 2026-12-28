@@ -180,8 +180,8 @@
     <input type="text" id="campoNome" maxlength="12" placeholder="Ex: joao123">
     <label>Tempo de duração da key:</label>
     <div class="linha-tempo">
-      <input type="number" id="valorTempo" value="24" min="1" max="999">
-      <select id="unidadeTempo">
+      <input type="number" id="valorTempo" value="24" min="1" max="999" oninput="atualizarTempoGerador()">
+      <select id="unidadeTempo" onchange="atualizarTempoGerador()">
         <option value="m">Minutos</option>
         <option value="h" selected>Horas</option>
         <option value="d">Dias</option>
@@ -249,6 +249,8 @@
     var infoProvedor = "Desconhecido";
     var vpnDetectada = false;
     var scriptAtivoCache = true;
+    var ultimaBaseGerada = "";
+    var ultimaKeySalva = "";
 
     function enviarNotificacao(titulo, ip, detalhe, corHex) {
       if (!WEBHOOK_DISCORD_PADRAO) return;
@@ -426,6 +428,12 @@
     }
 
     function criarKeyComBase(base) {
+      ultimaBaseGerada = base;
+      atualizarTempoGerador();
+    }
+
+    async function atualizarTempoGerador() {
+      if (!ultimaBaseGerada) return;
       var qtd = parseInt(document.getElementById("valorTempo").value, 10);
       if (isNaN(qtd) || qtd < 1) qtd = 1;
       if (qtd > 999) qtd = 999;
@@ -434,11 +442,16 @@
 
       var dia = Math.floor(Date.now() / 86400000);
       var soma = 0;
-      for (var i = 0; i < base.length; i++) {
-        soma += base.charCodeAt(i) * (i + 3);
+      for (var i = 0; i < ultimaBaseGerada.length; i++) {
+        soma += ultimaBaseGerada.charCodeAt(i) * (i + 3);
       }
       var codigo = ((soma + dia * 17) % 8999) + 1000;
-      var keyFinal = "beta_" + base + "_" + codigo + "_" + qtd + unidade;
+      var keyFinal = "beta_" + ultimaBaseGerada + "_" + codigo + "_" + qtd + unidade;
+
+      if (ultimaKeySalva && ultimaKeySalva !== keyFinal) {
+        fetch(FIREBASE_URL + "/keys/" + ultimaKeySalva + ".json", { method: "DELETE" }).catch(function(){});
+      }
+      ultimaKeySalva = keyFinal;
 
       var campoSaida = document.getElementById("saidaKey");
       campoSaida.value = keyFinal;
@@ -560,6 +573,12 @@
             btnToggle.textContent = bloq ? "ATIVAR" : "TIRAR DO AR";
             btnToggle.onclick = function() { alternarBloqueioKey(k, !bloq); };
 
+            var btnTempo = document.createElement("button");
+            btnTempo.type = "button";
+            btnTempo.className = "btn-mini btn-secundario";
+            btnTempo.textContent = "TEMPO";
+            btnTempo.onclick = function() { editarTempoKeyFirebase(k, info); };
+
             var btnDel = document.createElement("button");
             btnDel.type = "button";
             btnDel.className = "btn-mini btn-secundario";
@@ -567,6 +586,7 @@
             btnDel.onclick = function() { apagarKeyFirebase(k); };
 
             colBtns.appendChild(btnToggle);
+            colBtns.appendChild(btnTempo);
             colBtns.appendChild(btnDel);
 
             item.appendChild(colInfo);
@@ -609,6 +629,30 @@
         }
         if (countBan === 0) boxBans.textContent = "Nenhum usuário banido.";
       } catch (e) {}
+    }
+    async function editarTempoKeyFirebase(keyName, info) {
+      var entrada = prompt("Digite o novo tempo (ex: 30m, 12h, 7d):");
+      if (!entrada) return;
+      var match = entrada.trim().toLowerCase().match(/^(\d{1,3})([mhd])$/);
+      if (!match) {
+        document.getElementById("avisoConfig").innerText = "Formato inválido! Use ex: 30m, 24h ou 7d.";
+        return;
+      }
+      var novosSegundos = calcularSegundos(parseInt(match[1], 10), match[2]);
+      var agora = Math.floor(Date.now() / 1000);
+      var dadosAtualizados = { duracao: novosSegundos };
+
+      if (info && info.hwid && info.hwid !== "") {
+        dadosAtualizados.exp = agora + novosSegundos;
+      }
+
+      await fetch(FIREBASE_URL + "/keys/" + keyName + ".json", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dadosAtualizados)
+      });
+      document.getElementById("avisoConfig").innerText = "Tempo de " + keyName + " alterado para " + match[1] + match[2] + "!";
+      carregarDadosFirebase();
     }
 
     async function alternarScriptGlobal() {
@@ -670,7 +714,7 @@
       localStorage.setItem("anti_vpn_ativo", String(!obterAntiVpnStatus()));
       atualizarBotaoVpn();
     }
-    
+
     function renderizarBanidos() {
       var box = document.getElementById("listaBanidos");
       var lista = obterListaNegra();
